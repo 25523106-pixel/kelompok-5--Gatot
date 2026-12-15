@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Sekolah — Admin Dinas PPDB Online Sleman</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="admin-sekolah" data-active="sekolah" data-root="../">
+    <div class="dashboard-shell">
+        <aside class="sidebar" id="admin-sidebar"></aside>
+
+        <div class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div class="btn-group">
+                    <button type="button" class="mobile-sidebar-btn" id="btn-mobile-sidebar">&#9776; Menu</button>
+                    <div class="breadcrumb">Beranda &rsaquo; <strong>Data Sekolah</strong></div>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" id="btn-add-sekolah">+ Tambah Sekolah</button>
+            </header>
+
+            <main class="dashboard-content">
+                <div class="page-head">
+                    <div>
+                        <h1 id="sch-heading">Data Sekolah</h1>
+                        <p class="muted">Daftar 54 SMP Negeri Kabupaten Sleman beserta koordinat resmi dan status aktif.</p>
+                    </div>
+                </div>
+
+                <div id="flash-container"></div>
+                <div id="op-readonly-info" class="alert alert-info" style="display:none;">
+                    Anda masuk sebagai Operator Sekolah. Perubahan master sekolah dikelola oleh Admin Dinas Pendidikan.
+                </div>
+
+                <div id="sekolah-crud-wrap" class="grid-2-asymmetric" style="display:none;margin-bottom:1.4rem;">
+                    <section class="card">
+                        <h2 id="crud-title">Tambah Sekolah Baru</h2>
+                        <form id="form-sekolah-crud" class="form-grid">
+                            <input type="hidden" name="sekolah_id">
+                            <div class="form-row-2">
+                                <div class="form-group"><label for="npsn">NPSN (8 Digit)</label><input type="text" id="npsn" name="npsn" maxlength="20" required></div>
+                                <div class="form-group"><label for="kapanewon">Kapanewon</label><input type="text" id="kapanewon" name="kapanewon" maxlength="100" required></div>
+                            </div>
+                            <div class="form-group"><label for="nama_sekolah">Nama Sekolah</label><input type="text" id="nama_sekolah" name="nama_sekolah" maxlength="150" required></div>
+                            <div class="form-row-2">
+                                <div class="form-group"><label for="latitude">Latitude</label><input type="number" step="0.0000001" id="latitude" name="latitude" required></div>
+                                <div class="form-group"><label for="longitude">Longitude</label><input type="number" step="0.0000001" id="longitude" name="longitude" required></div>
+                            </div>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary">Simpan Data Sekolah</button>
+                                <button type="button" class="btn btn-ghost" id="btn-cancel-sekolah">Batal</button>
+                            </div>
+                        </form>
+                    </section>
+                    <section class="card">
+                        <h2>Pilih Titik Koordinat di Peta</h2>
+                        <p class="muted">Klik pada peta untuk mengatur koordinat lokasi sekolah secara akurat.</p>
+                        <div id="sekolah-picker-map" class="map-box-sm" style="height:310px;"></div>
+                    </section>
+                </div>
+
+                <section class="card">
+                    <div class="filter-bar">
+                        <select id="sch-kap"><option value="">Semua Kapanewon</option></select>
+                        <input type="text" id="sch-q" placeholder="Cari nama sekolah atau NPSN...">
+                    </div>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr><th>No</th><th>NPSN</th><th>Nama Sekolah</th><th>Kapanewon</th><th>Status</th><th>Aksi</th></tr>
+                            </thead>
+                            <tbody id="sekolah-table-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="pagination" id="sch-pagination"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="admin-sch-modal" role="dialog" aria-modal="true" aria-labelledby="admin-sch-modal-title">
+        <div class="modal-box">
+            <div class="card-head-row">
+                <h2 id="admin-sch-modal-title">Detail Sekolah</h2>
+                <button type="button" class="btn btn-xs btn-ghost" id="btn-close-admin-sch-modal">Tutup &times;</button>
+            </div>
+            <div id="admin-sch-modal-body"></div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="../js/data-sekolah.js"></script>
+    <script src="../js/api-client.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>

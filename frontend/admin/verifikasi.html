@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Pendaftaran & Detail Verifikasi KK — PPDB Online Sleman</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="admin-verifikasi" data-active="verifikasi" data-root="../">
+    <div class="dashboard-shell">
+        <aside class="sidebar" id="admin-sidebar"></aside>
+
+        <div class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div class="btn-group">
+                    <button type="button" class="mobile-sidebar-btn" id="btn-mobile-sidebar">&#9776; Menu</button>
+                    <div class="breadcrumb">Beranda &rsaquo; Data Pendaftaran &rsaquo; <strong id="verif-bc-leaf">Daftar &amp; Verifikasi KK</strong></div>
+                </div>
+                <a href="seleksi.html" class="btn btn-sm btn-primary">Verifikasi &amp; Kalkulasi &rarr;</a>
+            </header>
+
+            <main class="dashboard-content">
+                <div class="page-head">
+                    <div>
+                        <span class="eyebrow" id="op-scope-eyebrow">Panel Verifikator</span>
+                        <h1>Data Pendaftaran &amp; Verifikasi Hierarki KK</h1>
+                    </div>
+                </div>
+
+                <div id="flash-container"></div>
+
+                <div class="stats-row">
+                    <div class="stat-card"><small>Total Pendaftar</small><strong class="stat-val text-blue" id="st-total">0</strong></div>
+                    <div class="stat-card"><small>Menunggu Verifikasi</small><strong class="stat-val text-warning" id="st-wait">0</strong></div>
+                    <div class="stat-card"><small>Terverifikasi</small><strong class="stat-val text-success" id="st-ok">0</strong></div>
+                    <div class="stat-card"><small>Ditolak</small><strong class="stat-val text-danger" id="st-no">0</strong></div>
+                    <div class="stat-card"><small>Terseleksi</small><strong class="stat-val text-blue" id="st-sel">0</strong></div>
+                </div>
+
+                <!-- Detail Pendaftaran Panel (Mockup Screen 8 + Cek Otomatis Disdukcapil + Map) -->
+                <section class="card" id="verif-editor-card" style="display:none;margin-bottom:1.5rem;border:2px solid var(--blue-500);">
+                    <div class="card-head-row">
+                        <h2 id="verif-target-title">Detail Pendaftaran</h2>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-xs btn-amber" id="btn-mock-dukcapil">
+                                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                                Cek Validasi KK (Dukcapil)
+                            </button>
+                            <button type="button" class="btn btn-xs btn-ghost" id="btn-close-verif">Tutup &times;</button>
+                        </div>
+                    </div>
+
+                    <div class="grid-2" id="verif-detail-cards" style="margin-bottom:1rem;"></div>
+                    <div class="timeline-horizontal" id="verif-stepper-horizontal"></div>
+                    <div id="dukcapil-result-box" style="display:none;"></div>
+
+                    <div class="grid-2-asymmetric" style="margin-top:1rem;">
+                        <div>
+                            <h3>Keputusan Verifikasi Berkas &amp; Hierarki KK</h3>
+                            <form id="form-verifikasi-kk" class="form-grid">
+                                <input type="hidden" name="pendaftaran_id">
+                                <div class="form-group">
+                                    <label for="nik_kepala_keluarga">NIK Kepala Keluarga (16 Digit)</label>
+                                    <input type="text" id="nik_kepala_keluarga" name="nik_kepala_keluarga" maxlength="16" inputmode="numeric" placeholder="3404011100000001" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="status_hierarki_kk">Status Hierarki KK</label>
+                                    <select id="status_hierarki_kk" name="status_hierarki_kk" required>
+                                        <option value="Valid - Anak Kandung">Valid - Anak Kandung</option>
+                                        <option value="Valid - Cucu / Famili (>= 1 Tahun)">Valid - Cucu / Famili (&ge; 1 Tahun)</option>
+                                        <option value="Tidak Valid - Famili Lain">Tidak Valid - Famili Lain</option>
+                                        <option value="Tidak Valid - Data Tidak Cocok">Tidak Valid - Data Tidak Cocok</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="status_berkas">Status Berkas</label>
+                                    <select id="status_berkas" name="status_berkas" required>
+                                        <option value="Terverifikasi">Terverifikasi</option>
+                                        <option value="Dalam Verifikasi">Dalam Verifikasi</option>
+                                        <option value="Ditolak">Ditolak</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="catatan_verifikasi">Catatan Verifikasi</label>
+                                    <input type="text" id="catatan_verifikasi" name="catatan_verifikasi" placeholder="Contoh: Data KK sesuai Dukcapil">
+                                </div>
+                                <button type="submit" class="btn btn-primary">Simpan Hasil Verifikasi KK</button>
+                            </form>
+                        </div>
+                        <div>
+                            <h3>Peta Verifikasi Domisili vs Sekolah</h3>
+                            <div id="verif-compare-map" class="map-box-sm"></div>
+                            <div class="map-legend">
+                                <span><i class="dot dot-blue"></i> Domisili Pendaftar</span>
+                                <span><i class="dot dot-teal"></i> SMP Negeri Tujuan</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="filter-bar">
+                        <input type="text" id="verif-q" placeholder="Cari nama calon siswa, NIK, atau sekolah...">
+                        <select id="verif-jalur">
+                            <option value="">Semua Jalur</option>
+                            <option value="Zonasi">Zonasi</option>
+                            <option value="Afirmasi">Afirmasi</option>
+                            <option value="Prestasi">Prestasi</option>
+                            <option value="Perpindahan Orang Tua">Perpindahan Orang Tua</option>
+                        </select>
+                        <select id="verif-status">
+                            <option value="">Semua Status Berkas</option>
+                            <option value="Dalam Verifikasi">Dalam Verifikasi</option>
+                            <option value="Terverifikasi">Terverifikasi</option>
+                            <option value="Ditolak">Ditolak</option>
+                        </select>
+                        <select id="verif-mindok">
+                            <option value="0">Semua Kelengkapan</option>
+                            <option value="2">Dokumen &ge; 2 (Query #4)</option>
+                        </select>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr><th>No</th><th>Nama Lengkap &amp; NIK</th><th>Nomor KK</th><th>Sekolah &amp; Jalur</th><th>Jarak</th><th>Berkas &amp; Seleksi</th><th>Aksi</th></tr>
+                            </thead>
+                            <tbody id="verif-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="card" style="margin-top:1.4rem;">
+                    <h2>Riwayat Verifikasi Hierarki KK (Query #2)</h2>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr><th>Siswa</th><th>Sekolah</th><th>NIK Kepala Keluarga</th><th>Status Hierarki KK</th><th>Verifikator</th><th>Waktu</th></tr>
+                            </thead>
+                            <tbody id="verif-log-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="../js/data-sekolah.js"></script>
+    <script src="../js/api-client.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>

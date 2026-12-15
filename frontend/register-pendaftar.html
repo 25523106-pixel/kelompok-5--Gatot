@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrasi Pendaftar — PPDB Online Kabupaten Sleman</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="login" data-root="./">
+    <header class="topbar" id="app-navbar"></header>
+
+    <main class="login-page-wrap">
+        <div class="login-split">
+            <div class="login-visual">
+                <span class="login-visual-badge">Registrasi Calon Peserta Didik</span>
+                <h2>Buat Akun<br>PPDB Online Sleman</h2>
+                <p>Siapkan NIK 16 digit dan Nomor Kartu Keluarga (KK) resmi untuk mendaftar ke 54 SMP Negeri Kabupaten Sleman.</p>
+            </div>
+
+            <div class="login-form-side">
+                <div class="login-crest-head">
+                    <img src="../assets/logo-sleman.jpg" alt="Lambang Kabupaten Sleman">
+                    <h1>Registrasi Calon Siswa</h1>
+                    <p>Lengkapi identitas dasar sesuai Kartu Keluarga</p>
+                </div>
+
+                <div id="flash-container"></div>
+                <div id="form-alert"></div>
+
+                <form id="form-register-pendaftar" class="form-grid" novalidate>
+                    <div class="form-group">
+                        <label for="nik">NIK (16 Digit)</label>
+                        <input type="text" id="nik" name="nik" maxlength="16" inputmode="numeric" placeholder="3404010000000099" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nomor_kk">Nomor Kartu Keluarga (16 Digit)</label>
+                        <input type="text" id="nomor_kk" name="nomor_kk" maxlength="16" inputmode="numeric" placeholder="3404019900000099" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nama_lengkap">Nama Lengkap Siswa</label>
+                        <input type="text" id="nama_lengkap" name="nama_lengkap" maxlength="150" placeholder="Sesuai KK / Akta Kelahiran" required>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" name="password" minlength="6" placeholder="Min. 6 karakter" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password_confirm">Konfirmasi Password</label>
+                            <input type="password" id="password_confirm" name="password_confirm" minlength="6" placeholder="Ulangi password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Daftar &amp; Lanjut Pilih Sekolah</button>
+                </form>
+
+                <div style="text-align:center;margin-top:1rem;font-size:.85rem;color:var(--slate-500);">
+                    Sudah punya akun? <a href="login.html" style="font-weight:700;">Login di sini</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/data-sekolah.js"></script>
+    <script src="js/api-client.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — PPDB Online Kabupaten Sleman</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="login" data-root="./">
+    <header class="topbar" id="app-navbar"></header>
+
+    <main class="login-page-wrap">
+        <div class="login-split">
+            <div class="login-visual">
+                <span class="login-visual-badge">SPMB SMP Negeri &bull; 2026/2027</span>
+                <h2>PPDB Online<br>Kabupaten Sleman</h2>
+                <p>Pendidikan berkualitas untuk masa depan generasi Sleman yang unggul, transparan, dan berkeadilan.</p>
+            </div>
+
+            <div class="login-form-side">
+                <div class="login-crest-head">
+                    <img src="../assets/logo-sleman.jpg" alt="Lambang Kabupaten Sleman">
+                    <h1>Login ke Akun Anda</h1>
+                    <p>Masuk untuk mengakses layanan PPDB Online</p>
+                </div>
+
+                <div class="role-switch">
+                    <button type="button" class="role-switch-btn active" data-login-role="pendaftar">Siswa / Orangtua</button>
+                    <button type="button" class="role-switch-btn" data-login-role="operator">Operator / Admin</button>
+                </div>
+
+                <div id="flash-container"></div>
+                <div id="form-alert"></div>
+
+                <form id="form-unified-login" class="form-grid" novalidate>
+                    <div class="form-group">
+                        <label for="login_identifier" id="login-id-label">NIK Pendaftar (16 Digit)</label>
+                        <div class="input-icon-wrap">
+                            <span class="input-icon" aria-hidden="true">
+                                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </span>
+                            <input type="text" id="login_identifier" name="identifier" placeholder="Contoh: 3404010000000001" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login_password">Password</label>
+                        <div class="input-icon-wrap">
+                            <span class="input-icon" aria-hidden="true">
+                                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            </span>
+                            <input type="password" id="login_password" name="password" placeholder="Masukkan kata sandi" required>
+                            <button type="button" class="toggle-pass-btn" data-toggle-pass="#login_password" aria-label="Tampilkan password">
+                                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Login</button>
+                </form>
+
+                <div class="demo-box" id="demo-pendaftar-box">
+                    <strong>Akun Demo Cepat (Siswa / Orangtua):</strong>
+                    <div class="demo-chips">
+                        <button type="button" class="chip-btn" data-fill-target="#login_identifier" data-fill-val="3404010000000001" data-fill-pass="#login_password" data-fill-pass-val="pendaftar123">Dian Krisna (Terseleksi)</button>
+                        <button type="button" class="chip-btn" data-fill-target="#login_identifier" data-fill-val="3404010000000005" data-fill-pass="#login_password" data-fill-pass-val="pendaftar123">Nabila Putri (Proses)</button>
+                        <button type="button" class="chip-btn" data-fill-target="#login_identifier" data-fill-val="3404010000000006" data-fill-pass="#login_password" data-fill-pass-val="pendaftar123">Fajar (Baru Daftar)</button>
+                    </div>
+                </div>
+
+                <div class="demo-box" id="demo-operator-box" style="display:none;">
+                    <strong>Akun Demo Cepat (Admin Dinas &amp; Operator):</strong>
+                    <div class="demo-chips">
+                        <button type="button" class="chip-btn" data-fill-target="#login_identifier" data-fill-val="admin.ppdb@slemankab.go.id" data-fill-pass="#login_password" data-fill-pass-val="admin123">Admin Dinas Sleman</button>
+                        <button type="button" class="chip-btn" data-fill-target="#login_identifier" data-fill-val="op.smpn1sleman@slemankab.go.id" data-fill-pass="#login_password" data-fill-pass-val="operator123">Op. SMPN 1 Sleman</button>
+                        <button type="button" class="chip-btn" data-fill-target="#login_identifier" data-fill-val="op.smpn1mlati@slemankab.go.id" data-fill-pass="#login_password" data-fill-pass-val="operator123">Op. SMPN 1 Mlati</button>
+                    </div>
+                </div>
+
+                <div style="text-align:center;margin-top:1rem;font-size:.85rem;color:var(--slate-500);">
+                    Belum punya akun pendaftar? <a href="register-pendaftar.html" style="font-weight:700;">Daftar Sekarang</a>
+                    <div style="margin-top:.55rem;font-size:.75rem;">PPDB Online Kabupaten Sleman &copy; 2026</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/data-sekolah.js"></script>
+    <script src="js/api-client.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

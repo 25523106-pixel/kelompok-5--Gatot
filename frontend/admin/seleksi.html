@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifikasi & Kalkulasi Jarak — PPDB Online Sleman</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="admin-seleksi" data-active="seleksi" data-root="../">
+    <div class="dashboard-shell">
+        <aside class="sidebar" id="admin-sidebar"></aside>
+
+        <div class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div class="btn-group">
+                    <button type="button" class="mobile-sidebar-btn" id="btn-mobile-sidebar">&#9776; Menu</button>
+                    <div class="breadcrumb">Beranda &rsaquo; <strong>Verifikasi &amp; Kalkulasi Jarak</strong></div>
+                </div>
+            </header>
+
+            <main class="dashboard-content">
+                <div class="page-head">
+                    <div>
+                        <h1>Hasil Kalkulasi Jarak &amp; Pemeringkatan Seleksi</h1>
+                        <p class="muted">Pemeringkatan otomatis berdasarkan status berkas terverifikasi, jarak Haversine terdekat, dan kuota jalur.</p>
+                    </div>
+                </div>
+
+                <div id="flash-container"></div>
+                <div id="sel-result-banner" class="alert alert-success" style="display:none;"></div>
+
+                <div class="grid-2-asymmetric">
+                    <section class="card">
+                        <h2>Jalankan Kalkulasi &amp; Seleksi</h2>
+                        <form id="form-run-seleksi" class="form-grid">
+                            <div class="form-group">
+                                <label for="sel-target-sekolah">Cakupan Sekolah</label>
+                                <select id="sel-target-sekolah">
+                                    <option value="">Seluruh 54 SMP Negeri Kabupaten Sleman</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="sel-target-jalur">Cakupan Jalur</label>
+                                <select id="sel-target-jalur">
+                                    <option value="">Semua Jalur</option>
+                                    <option value="Zonasi">Zonasi</option>
+                                    <option value="Afirmasi">Afirmasi</option>
+                                    <option value="Prestasi">Prestasi</option>
+                                    <option value="Perpindahan Orang Tua">Perpindahan Orang Tua</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Jalankan Seleksi &amp; Perbarui Status</button>
+                        </form>
+                    </section>
+
+                    <section class="card">
+                        <h2>Aturan Algoritma Seleksi (Query #6)</h2>
+                        <ol class="rule-list">
+                            <li><strong>Verifikasi Berkas:</strong> Berkas <code>Ditolak</code> otomatis <code>Tidak Lolos</code>; berkas <code>Dalam Verifikasi</code> tetap <code>Proses</code>.</li>
+                            <li><strong>Kalkulasi Jarak Haversine:</strong> Menghitung jarak koordinat domisili ke 54 SMP Negeri resmi dalam kilometer.</li>
+                            <li><strong>Pemeringkatan Deterministik:</strong> Urutan jarak terdekat, kemudian waktu daftar paling awal.</li>
+                            <li><strong>Pemotongan Kuota Jalur:</strong> Peringkat <code>1 .. jumlah_kuota</code> ditetapkan <code>Terseleksi</code>.</li>
+                        </ol>
+                    </section>
+                </div>
+
+                <section class="card" style="margin-top:1.4rem;">
+                    <h2>Papan Pemeringkatan &amp; Hasil Seleksi</h2>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr><th>Rank</th><th>Nama Pendaftar</th><th>Sekolah &amp; Kapanewon</th><th>Jalur</th><th>Jarak (km)</th><th>Kuota</th><th>Berkas</th><th>Status Seleksi</th></tr>
+                            </thead>
+                            <tbody id="sel-ranking-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="../js/data-sekolah.js"></script>
+    <script src="../js/api-client.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>

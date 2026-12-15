@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informasi Sekolah — PPDB Online Kabupaten Sleman</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="info-sekolah" data-active="info_sekolah" data-root="./">
+    <header class="topbar" id="app-navbar"></header>
+
+    <main class="container page-section">
+        <div class="page-head">
+            <div>
+                <h1>Informasi Sekolah</h1>
+                <p class="muted">Daftar 54 Sekolah Menengah Pertama Negeri di Kabupaten Sleman beserta rincian kuota 4 jalur resmi.</p>
+            </div>
+            <span class="badge badge-info badge-lg" id="info-schools-count">54 Sekolah</span>
+        </div>
+
+        <div id="flash-container"></div>
+
+        <section class="card">
+            <div class="filter-bar">
+                <input type="text" id="info-q" placeholder="Cari nama sekolah atau NPSN...">
+                <select id="info-kap"><option value="">Semua Kapanewon</option></select>
+                <select id="info-mode">
+                    <option value="">Semua Sekolah</option>
+                    <option value="kosong">Belum Memiliki Pendaftar (Query #3)</option>
+                </select>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-info-cari">Cari</button>
+            </div>
+
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Sekolah</th>
+                            <th>NPSN</th>
+                            <th>Kapanewon</th>
+                            <th>Total Kuota</th>
+                            <th>Pendaftar</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="info-table-body">
+                        <tr><td colspan="7" class="empty-cell">Memuat daftar sekolah...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination" id="info-pagination"></div>
+        </section>
+    </main>
+
+    <!-- Modal Lihat Detail Sekolah -->
+    <div class="modal-backdrop" id="school-detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-sch-name">
+        <div class="modal-box">
+            <div class="card-head-row">
+                <h2 id="modal-sch-name">Detail Sekolah</h2>
+                <button type="button" class="btn btn-xs btn-ghost" id="btn-close-sch-modal">Tutup &times;</button>
+            </div>
+            <div id="modal-sch-body"></div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div><strong>PPDB Online Kabupaten Sleman 2026/2027</strong><br><small>Kelompok 5 Gatot (PABW Informatika UII)</small></div>
+            <div><small>Dinas Pendidikan Kabupaten Sleman</small></div>
+        </div>
+    </footer>
+
+    <script src="js/data-sekolah.js"></script>
+    <script src="js/api-client.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

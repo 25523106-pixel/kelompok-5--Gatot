@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Data Sekolah via API</title>
+</head>
+<body>
+  <h1>Data Sekolah (via API)</h1>
+
+  <div>
+    <input type="password" id="tokenInput" placeholder="Token API">
+    <button type="button" id="pakaiTokenBtn">Pakai token</button>
+  </div>
+
+  <form id="formSekolah" style="margin-top: 16px;">
+    <input type="text" id="npsnInput" placeholder="NPSN (8 digit)" maxlength="8">
+    <input type="text" id="namaInput" placeholder="Nama Sekolah">
+    <input type="text" id="kapanewonInput" placeholder="Kapanewon">
+    <input type="text" id="latInput" placeholder="Latitude (-90..90)">
+    <input type="text" id="lngInput" placeholder="Longitude (-180..180)">
+    <button type="submit">Simpan</button>
+  </form>
+
+  <p id="statusMsg"></p>
+
+  <table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>NPSN</th>
+        <th>Nama Sekolah</th>
+        <th>Kapanewon</th>
+        <th>Latitude</th>
+        <th>Longitude</th>
+      </tr>
+    </thead>
+    <tbody id="tabelSekolah"></tbody>
+  </table>
+
+  <script src="sekolah.js"></script>
+</body>
+</html>

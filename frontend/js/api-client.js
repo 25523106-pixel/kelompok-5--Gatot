@@ -135,7 +135,7 @@
             if (!o.status) o.status = 'Aktif';
         });
         seed.jalur_info = [
-            { id: 1, nama: 'Zonasi', deskripsi: 'Seleksi berdasarkan jarak lurus (Haversine) domisili KK ke SMP Negeri tujuan.', periode: '01 – 30 Juni 2026', status: 'Aktif' },
+            { id: 1, nama: 'Zonasi', deskripsi: 'Seleksi berdasarkan jarak rumah pada KK ke SMP Negeri tujuan.', periode: '01 – 30 Juni 2026', status: 'Aktif' },
             { id: 2, nama: 'Afirmasi', deskripsi: 'Diperuntukkan bagi calon peserta didik dari keluarga kurang mampu (KIP/PKH) & disabilitas.', periode: '01 – 30 Juni 2026', status: 'Aktif' },
             { id: 3, nama: 'Prestasi', deskripsi: 'Seleksi berdasarkan capaian nilai akademik & sertifikat prestasi non-akademik.', periode: '01 – 30 Juni 2026', status: 'Aktif' },
             { id: 4, nama: 'Perpindahan Orang Tua', deskripsi: 'Bagi siswa yang mengikuti perpindahan tugas orang tua/wali dan anak guru.', periode: '01 – 30 Juni 2026', status: 'Aktif' },
@@ -798,7 +798,7 @@
         const store = getStore();
         if (!Array.isArray(store.jalur_info)) {
             store.jalur_info = [
-                { id: 1, nama: 'Zonasi', deskripsi: 'Jarak lurus Haversine dari domisili KK ke SMP Negeri tujuan.', periode: '01 – 30 Juni 2026', status: 'Aktif' },
+                { id: 1, nama: 'Zonasi', deskripsi: 'Seleksi berdasarkan jarak rumah pada KK ke SMP Negeri tujuan.', periode: '01 – 30 Juni 2026', status: 'Aktif' },
                 { id: 2, nama: 'Afirmasi', deskripsi: 'Keluarga kurang mampu (KIP/PKH) dan penyandang disabilitas.', periode: '01 – 30 Juni 2026', status: 'Aktif' },
                 { id: 3, nama: 'Prestasi', deskripsi: 'Capaian nilai akademik dan sertifikat prestasi non-akademik.', periode: '01 – 30 Juni 2026', status: 'Aktif' },
                 { id: 4, nama: 'Perpindahan Orang Tua', deskripsi: 'Perpindahan tugas orang tua/wali dan anak guru.', periode: '01 – 30 Juni 2026', status: 'Aktif' },
@@ -819,6 +819,208 @@
         store.jalur_info = list;
         saveStore(store);
         return { ok: true };
+    }
+
+    function defaultBerandaConfig() {
+        return {
+            hero_badge: 'Pendaftaran Tahun Ajaran 2026/2027 Dibuka',
+            hero_title: 'Penerimaan Peserta Didik Baru Kabupaten Sleman',
+            hero_subtitle: 'Mari wujudkan masa depan pendidikan yang lebih baik melalui PPDB Online untuk seluruh 54 SMP Negeri di 17 Kapanewon.',
+            jadwal_ringkas: '16 – 20 Juni 2026 • Pendaftaran & Verifikasi',
+            pengumuman_ringkas: 'Hasil seleksi sementara telah diumumkan',
+            tahapan_jadwal: [
+                { id: 1, tahap: 'Pendaftaran Akun Siswa', tanggal: '16 – 18 Juni 2026', keterangan: 'Calon siswa atau operator sekolah membuat akun menggunakan NIK dan Nomor KK.', status: 'Aktif' },
+                { id: 2, tahap: 'Pilih Sekolah & Unggah Berkas', tanggal: '16 – 19 Juni 2026', keterangan: 'Memilih SMP Negeri tujuan, jalur pendaftaran, titik domisili, serta unggah berkas persyaratan.', status: 'Aktif' },
+                { id: 3, tahap: 'Verifikasi KK & Jarak Domisili', tanggal: '17 – 20 Juni 2026', keterangan: 'Pengecekan kesesuaian berkas, hierarki KK, dan jarak rumah ke sekolah tujuan.', status: 'Aktif' },
+                { id: 4, tahap: 'Pengumuman Hasil Seleksi', tanggal: '22 Juni 2026', keterangan: 'Hasil pemeringkatan seluruh jalur diumumkan secara terbuka melalui beranda PPDB.', status: 'Mendatang' },
+                { id: 5, tahap: 'Daftar Ulang Siswa Diterima', tanggal: '23 – 25 Juni 2026', keterangan: 'Siswa yang lolos seleksi melakukan daftar ulang di SMP Negeri tujuan masing-masing.', status: 'Mendatang' },
+            ],
+        };
+    }
+
+    function getBerandaConfig() {
+        const store = getStore();
+        const def = defaultBerandaConfig();
+        if (!store.beranda_config || typeof store.beranda_config !== 'object') {
+            store.beranda_config = def;
+            saveStore(store);
+            return clone(def);
+        }
+        const merged = {
+            ...def,
+            ...store.beranda_config,
+            tahapan_jadwal: Array.isArray(store.beranda_config.tahapan_jadwal)
+                ? store.beranda_config.tahapan_jadwal
+                : def.tahapan_jadwal,
+        };
+        return clone(merged);
+    }
+
+    function updateBerandaConfig(payload) {
+        const store = getStore();
+        const current = getBerandaConfig();
+        const hero_title = String(payload.hero_title ?? current.hero_title).trim();
+        const jadwal_ringkas = String(payload.jadwal_ringkas ?? current.jadwal_ringkas).trim();
+        if (hero_title.length < 5) return { ok: false, error: 'Judul beranda minimal 5 karakter.' };
+        if (jadwal_ringkas.length < 3) return { ok: false, error: 'Ringkasan jadwal wajib diisi.' };
+
+        store.beranda_config = {
+            ...current,
+            hero_badge: String(payload.hero_badge ?? current.hero_badge).trim() || current.hero_badge,
+            hero_title,
+            hero_subtitle: String(payload.hero_subtitle ?? current.hero_subtitle).trim() || current.hero_subtitle,
+            jadwal_ringkas,
+            pengumuman_ringkas: String(payload.pengumuman_ringkas ?? current.pengumuman_ringkas).trim() || current.pengumuman_ringkas,
+        };
+        saveStore(store);
+        return { ok: true, data: clone(store.beranda_config) };
+    }
+
+    function saveTahapanJadwal({ id, tahap, tanggal, keterangan, status }) {
+        const namaTahap = String(tahap || '').trim();
+        const tgl = String(tanggal || '').trim();
+        const ket = String(keterangan || '').trim();
+        if (namaTahap.length < 3) return { ok: false, error: 'Nama tahapan jadwal minimal 3 karakter.' };
+        if (tgl.length < 3) return { ok: false, error: 'Tanggal pelaksanaan wajib diisi.' };
+
+        const store = getStore();
+        const cfg = getBerandaConfig();
+        const list = cfg.tahapan_jadwal.slice();
+        const st = ['Aktif', 'Mendatang', 'Selesai'].includes(status) ? status : 'Aktif';
+
+        if (id) {
+            const idx = list.findIndex((item) => item.id === Number(id));
+            if (idx === -1) return { ok: false, error: 'Tahapan jadwal tidak ditemukan.' };
+            list[idx] = { ...list[idx], tahap: namaTahap, tanggal: tgl, keterangan: ket, status: st };
+        } else {
+            const nextId = list.reduce((m, item) => Math.max(m, item.id), 0) + 1;
+            list.push({ id: nextId, tahap: namaTahap, tanggal: tgl, keterangan: ket, status: st });
+        }
+
+        store.beranda_config = { ...cfg, tahapan_jadwal: list };
+        saveStore(store);
+        return { ok: true, data: list };
+    }
+
+    function deleteTahapanJadwal(id) {
+        const store = getStore();
+        const cfg = getBerandaConfig();
+        const nextList = cfg.tahapan_jadwal.filter((item) => item.id !== Number(id));
+        store.beranda_config = { ...cfg, tahapan_jadwal: nextList };
+        saveStore(store);
+        return { ok: true };
+    }
+
+    function resetBerandaConfig() {
+        const store = getStore();
+        store.beranda_config = defaultBerandaConfig();
+        saveStore(store);
+        return { ok: true, data: clone(store.beranda_config) };
+    }
+
+    function getPendaftarList() {
+        const store = getStore();
+        const pdMap = new Map(store.pendaftaran.map((p) => [p.nik, p]));
+        const schMap = new Map(store.sekolah.map((s) => [s.sekolah_id, s]));
+        return store.pendaftar.map((pf) => {
+            const pd = pdMap.get(pf.nik) || null;
+            const sch = pd ? schMap.get(pd.sekolah_id) || null : null;
+            return {
+                nik: pf.nik,
+                nomor_kk: pf.nomor_kk,
+                nama_lengkap: pf.nama_lengkap,
+                tanggal_daftar: pf.tanggal_daftar,
+                sudah_daftar: Boolean(pd),
+                pendaftaran_id: pd ? pd.pendaftaran_id : null,
+                sekolah_id: pd ? pd.sekolah_id : null,
+                nama_sekolah: sch ? sch.nama_sekolah : '-',
+                jalur_pendaftaran: pd ? pd.jalur_pendaftaran : '-',
+                status_berkas: pd ? pd.status_berkas : 'Belum Mendaftar',
+                status_seleksi: pd ? pd.status_seleksi : '-',
+            };
+        });
+    }
+
+    function registerSiswaByOperator({
+        nik,
+        nomor_kk,
+        nama_lengkap,
+        password,
+        sekolah_id,
+        jalur_pendaftaran,
+        lat_domisili,
+        long_domisili,
+        buat_pendaftaran = true,
+    }) {
+        const cleanNik = String(nik || '').replace(/\D+/g, '');
+        const cleanKk = String(nomor_kk || '').replace(/\D+/g, '');
+        const cleanNama = String(nama_lengkap || '').trim();
+        const cleanPass = String(password || '');
+
+        if (cleanNik.length !== 16) return { ok: false, error: 'NIK siswa harus terdiri dari 16 digit angka.' };
+        if (cleanKk.length !== 16) return { ok: false, error: 'Nomor KK harus terdiri dari 16 digit angka.' };
+        if (cleanNama.length < 3) return { ok: false, error: 'Nama lengkap siswa minimal 3 karakter.' };
+        if (cleanPass.length < 6) return { ok: false, error: 'Password akun siswa minimal 6 karakter.' };
+
+        const store = getStore();
+        const existingAccount = store.pendaftar.find((p) => p.nik === cleanNik);
+        const existingReg = store.pendaftaran.find((p) => p.nik === cleanNik);
+
+        if (existingReg) {
+            return { ok: false, error: 'Siswa dengan NIK ini sudah terdaftar di sekolah lain atau sekolah ini.' };
+        }
+        if (existingAccount && !buat_pendaftaran) {
+            return { ok: false, error: 'Akun siswa dengan NIK ini sudah ada.' };
+        }
+
+        let sid = null;
+        let lat = null;
+        let lon = null;
+        if (buat_pendaftaran) {
+            sid = Number(sekolah_id);
+            lat = Number(lat_domisili);
+            lon = Number(long_domisili);
+            const school = store.sekolah.find((s) => s.sekolah_id === sid);
+            if (!school) return { ok: false, error: 'Sekolah tujuan tidak valid.' };
+            if (school.status === 'Nonaktif') return { ok: false, error: 'Sekolah tujuan sedang nonaktif.' };
+            if (!JALUR_LIST.includes(jalur_pendaftaran)) return { ok: false, error: 'Pilih jalur pendaftaran yang valid.' };
+            if (!Number.isFinite(lat) || lat < -90 || lat > 90) return { ok: false, error: 'Latitude domisili tidak valid.' };
+            if (!Number.isFinite(lon) || lon < -180 || lon > 180) return { ok: false, error: 'Longitude domisili tidak valid.' };
+        }
+
+        if (!existingAccount) {
+            store.pendaftar.push({
+                nik: cleanNik,
+                nomor_kk: cleanKk,
+                nama_lengkap: cleanNama,
+                password: cleanPass,
+                tanggal_daftar: nowSql(),
+            });
+        }
+
+        let newRegId = null;
+        if (buat_pendaftaran) {
+            newRegId = store.pendaftaran.reduce((max, p) => Math.max(max, p.pendaftaran_id), 0) + 1;
+            store.pendaftaran.push({
+                pendaftaran_id: newRegId,
+                nik: cleanNik,
+                sekolah_id: sid,
+                jalur_pendaftaran,
+                lat_domisili: lat,
+                long_domisili: lon,
+                status_berkas: 'Dalam Verifikasi',
+                status_seleksi: 'Proses',
+                waktu_daftar: nowSql(),
+            });
+        }
+
+        saveStore(store);
+        return {
+            ok: true,
+            pendaftaran_id: newRegId,
+            created_account: !existingAccount,
+            created_registration: Boolean(buat_pendaftaran),
+        };
     }
 
     window.SPMB = {
@@ -860,6 +1062,13 @@
         toggleOperatorStatus,
         getJalurInfo,
         updateJalurInfo,
+        getBerandaConfig,
+        updateBerandaConfig,
+        saveTahapanJadwal,
+        deleteTahapanJadwal,
+        resetBerandaConfig,
+        getPendaftarList,
+        registerSiswaByOperator,
         runSeleksi,
     };
 })();

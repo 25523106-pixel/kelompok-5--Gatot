@@ -22,6 +22,7 @@
         logOut: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
         x: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
         shieldCheck: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+        calendar: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
     };
 
     window.SPMB_ICONS = ICONS;
@@ -135,7 +136,7 @@
                 <a href="${resolveUrl('index.html')}" class="${active === 'home' ? 'active' : ''}">Beranda</a>
                 <a href="${resolveUrl('informasi-sekolah.html')}" class="${active === 'info_sekolah' ? 'active' : ''}">Informasi Sekolah</a>
                 <a href="${resolveUrl('index.html#jalur')}">Jalur Pendaftaran</a>
-                <a href="${resolveUrl('index.html#jadwal')}">Jadwal</a>
+                <a href="${resolveUrl('index.html#jadwal-ppdb')}">Jadwal</a>
                 <a href="${resolveUrl('index.html#hasil-seleksi')}">Hasil Seleksi</a>
                 <a href="${resolveUrl('login.html')}" class="btn btn-sm btn-primary ${active === 'login' ? 'active' : ''}">Login</a>
             `;
@@ -218,12 +219,12 @@
                   { id: 'verifikasi', icon: ICONS.clipboard, label: 'Data Pendaftaran', href: 'verifikasi.html' },
                   { id: 'kuota', icon: ICONS.sliders, label: 'Jalur dan Kuota', href: 'kuota.html' },
                   { id: 'seleksi', icon: ICONS.mapPin, label: 'Verifikasi & Kalkulasi', href: 'seleksi.html' },
+                  { id: 'jadwal', icon: ICONS.calendar, label: 'Jadwal & Beranda', href: 'jadwal.html' },
               ]
             : [
                   { id: 'sekolah', icon: ICONS.building, label: 'Data Sekolah Saya', href: 'sekolah.html' },
-                  { id: 'verifikasi', icon: ICONS.clipboard, label: 'Data Pendaftaran & KK', href: 'verifikasi.html' },
-                  { id: 'kuota', icon: ICONS.sliders, label: 'Kuota Sekolah', href: 'kuota.html' },
-                  { id: 'seleksi', icon: ICONS.mapPin, label: 'Hasil Kalkulasi Jarak', href: 'seleksi.html' },
+                  { id: 'verifikasi', icon: ICONS.clipboard, label: 'Data Pendaftaran', href: 'verifikasi.html' },
+                  { id: 'seleksi', icon: ICONS.shieldCheck, label: 'Verifikasi', href: 'seleksi.html' },
               ];
 
         sidebarEl.innerHTML = `
@@ -249,8 +250,6 @@
                     )
                     .join('')}
                 <div class="sidebar-sep"></div>
-                <a href="${resolveUrl('index.html')}" class="sidebar-link">${ICONS.globe}<span>Portal Publik</span></a>
-                <a href="${resolveUrl('informasi-sekolah.html')}" class="sidebar-link">${ICONS.megaphone}<span>Pengumuman &amp; Info</span></a>
                 <button type="button" class="sidebar-link" id="btn-sidebar-logout">${ICONS.logOut}<span>Logout</span></button>
             </nav>
         `;

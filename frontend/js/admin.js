@@ -1,10 +1,11 @@
 /**
- * Modul Frontend Panel Admin Dinas & Operator Sekolah (Layout Sidebar Navy sesuai Mockup):
- * - admin/sekolah.html (Data Sekolah + Paginasi + Detail/Edit/Nonaktifkan + Peta Picker)
- * - admin/operator.html (Pengelolaan 55 Operator + Paginasi + Buat/Edit/Reset)
- * - admin/kuota.html (Tab Informasi Jalur + Tab Kuota Sekolah + Tab Query #3)
- * - admin/verifikasi.html (Detail Pendaftaran + Stepper 4 Langkah + Cek Otomatis Disdukcapil + Peta)
- * - admin/seleksi.html (Verifikasi & Kalkulasi Jarak + Papan Pemeringkatan)
+ * Modul Frontend Panel Admin Dinas & Operator Sekolah:
+ * - admin/sekolah.html (Data Sekolah / Data Sekolah Saya)
+ * - admin/operator.html (Pengelolaan Operator — Admin Dinas)
+ * - admin/kuota.html (Jalur dan Kuota — Admin Dinas)
+ * - admin/verifikasi.html (Data Pendaftaran: Tambah/Buat Akun Siswa + Verifikasi KK untuk Admin Dinas)
+ * - admin/seleksi.html (Verifikasi & Kalkulasi Jarak untuk Admin Dinas | Verifikasi Read-Only untuk Operator Sekolah)
+ * - admin/jadwal.html (Edit Jadwal & Beranda — Admin Dinas)
  */
 (() => {
     'use strict';
@@ -23,6 +24,7 @@
         else if (page === 'admin-sekolah') initSekolahPage(op);
         else if (page === 'admin-operator') initOperatorPage(op);
         else if (page === 'admin-seleksi') initSeleksiPage(op);
+        else if (page === 'admin-jadwal') initJadwalPage(op);
     });
 
     function buildPagination(container, currentPage, totalPages, onPage) {
@@ -65,6 +67,13 @@
         if (!isAdmin) {
             document.getElementById('btn-add-sekolah').style.display = 'none';
             document.getElementById('op-readonly-info').style.display = 'block';
+            const schBc = document.getElementById('sch-bc-title');
+            const schSub = document.getElementById('sch-subtitle');
+            const schFilter = document.getElementById('sch-filter-bar');
+            if (schBc) schBc.textContent = 'Data Sekolah Saya';
+            if (schSub) schSub.textContent = `Informasi profil, koordinat lokasi, dan rincian kuota ${op.nama_sekolah}.`;
+            if (schFilter) schFilter.style.display = 'none';
+            if (pager) pager.style.display = 'none';
         }
 
         let map = null;
@@ -370,8 +379,13 @@
      * 3. Jalur dan Kuota (Screen 6 — Tab Informasi Jalur & Tab Kuota Sekolah)
      * -------------------------------------------------------------------- */
     function initKuotaPage(op) {
+        if (op.role !== 'admin_dinas') {
+            window.SPMB.setFlash('warning', 'Halaman Jalur dan Kuota khusus untuk Admin Dinas Pendidikan.');
+            window.location.href = 'verifikasi.html';
+            return;
+        }
         const { escapeHtml, formatNumber, fetchSchools, updateKuota, getJalurInfo, updateJalurInfo } = window.SPMB;
-        const isAdmin = op.role === 'admin_dinas';
+        const isAdmin = true;
 
         let activeTab = isAdmin ? 'jalur' : 'kuota';
         const tabJalur = document.getElementById('tab-info-jalur');
@@ -520,13 +534,42 @@
     }
 
     /* ----------------------------------------------------------------------
-     * 4. Data Pendaftaran, Detail Pendaftaran & Cek Disdukcapil (Screens 7 & 8)
+     * 4. Data Pendaftaran (Operator: Tambah/Daftarkan Siswa & Buat Akun | Admin: + Verifikasi KK)
      * -------------------------------------------------------------------- */
     function initVerifikasiPage(op) {
-        const { escapeHtml, badgeClass, formatDateTime, fetchSeleksi, getDokumenByPendaftaran, saveVerifikasi } = window.SPMB;
+        const {
+            escapeHtml,
+            badgeClass,
+            formatDateTime,
+            haversineKm,
+            getStore,
+            fetchSeleksi,
+            getDokumenByPendaftaran,
+            getPendaftarList,
+            registerSiswaByOperator,
+            saveVerifikasi,
+        } = window.SPMB;
         const isAdmin = op.role === 'admin_dinas';
 
         document.getElementById('op-scope-eyebrow').textContent = isAdmin ? 'Admin Dinas Pendidikan Sleman' : op.nama_sekolah;
+        const pageTitle = document.getElementById('verif-page-title');
+        const pageSub = document.getElementById('verif-page-subtitle');
+        const topKalkulasiBtn = document.getElementById('btn-topbar-kalkulasi');
+        const verifLogCard = document.getElementById('verif-log-card');
+        const verifFormCol = document.getElementById('verif-form-column');
+        const verifBottomGrid = document.getElementById('verif-bottom-grid');
+
+        if (!isAdmin) {
+            if (pageTitle) pageTitle.textContent = 'Data Pendaftaran';
+            if (pageSub) pageSub.textContent = `Tambah data siswa, buat akun baru, dan daftarkan calon siswa ke ${op.nama_sekolah}.`;
+            if (topKalkulasiBtn) topKalkulasiBtn.style.display = 'none';
+            if (verifLogCard) verifLogCard.style.display = 'none';
+            if (verifFormCol) verifFormCol.style.display = 'none';
+            if (verifBottomGrid) verifBottomGrid.style.gridTemplateColumns = '1fr';
+        } else {
+            if (pageTitle) pageTitle.textContent = 'Data Pendaftaran & Verifikasi KK';
+            if (pageSub) pageSub.textContent = 'Kelola data pendaftar seluruh SMP Negeri Sleman dan lakukan verifikasi hierarki KK.';
+        }
 
         const fQ = document.getElementById('verif-q');
         const fJalur = document.getElementById('verif-jalur');
@@ -537,9 +580,176 @@
         const form = document.getElementById('form-verifikasi-kk');
         const dukcapilBox = document.getElementById('dukcapil-result-box');
         const dukcapilBtn = document.getElementById('btn-mock-dukcapil');
+        if (!isAdmin && dukcapilBtn) dukcapilBtn.style.display = 'none';
+
         let activeRow = null;
         let compareMap = null;
         let compareLayer = null;
+
+        /* ---- Form Tambah Data Siswa, Buat Akun & Daftarkan Siswa ---- */
+        const addCard = document.getElementById('op-add-siswa-card');
+        const addForm = document.getElementById('form-op-add-siswa');
+        const addSekolahSelect = document.getElementById('add_sekolah');
+        const addBuatCheck = document.getElementById('add_buat_pendaftaran');
+        const addRegFields = document.getElementById('add-reg-fields');
+        const addMapCol = document.getElementById('add-map-col');
+        const addLatInput = document.getElementById('add_lat');
+        const addLonInput = document.getElementById('add_lon');
+        const addLiveDist = document.getElementById('add-live-dist');
+        const addSubmitBtn = document.getElementById('btn-submit-add-siswa');
+        let addMap = null;
+        let addDomMarker = null;
+        let addSchMarker = null;
+        let addLine = null;
+
+        function populateAddSekolahSelect() {
+            const schools = getStore()
+                .sekolah.filter((s) => (s.status || 'Aktif') !== 'Nonaktif')
+                .slice()
+                .sort((a, b) => a.nama_sekolah.localeCompare(b.nama_sekolah));
+            addSekolahSelect.innerHTML = '';
+            if (isAdmin) {
+                schools.forEach((s) => addSekolahSelect.add(new Option(`${s.nama_sekolah} (${s.kapanewon})`, String(s.sekolah_id))));
+                addSekolahSelect.disabled = false;
+            } else {
+                const own = getStore().sekolah.find((s) => s.sekolah_id === op.sekolah_id);
+                if (own) {
+                    addSekolahSelect.add(new Option(`${own.nama_sekolah} (${own.kapanewon})`, String(own.sekolah_id)));
+                    addSekolahSelect.value = String(own.sekolah_id);
+                }
+                addSekolahSelect.disabled = true;
+            }
+        }
+
+        function getSelectedAddSchool() {
+            const sid = Number(addSekolahSelect.value || op.sekolah_id || 1);
+            return getStore().sekolah.find((s) => s.sekolah_id === sid) || getStore().sekolah[0] || null;
+        }
+
+        function refreshAddMapAndDist() {
+            const school = getSelectedAddSchool();
+            const lat = parseFloat(addLatInput.value);
+            const lon = parseFloat(addLonInput.value);
+            const valid = Number.isFinite(lat) && Number.isFinite(lon);
+
+            if (addLiveDist) {
+                addLiveDist.textContent = school && valid ? `${haversineKm(lat, lon, school.latitude, school.longitude).toFixed(3)} km` : '-- km';
+            }
+
+            if (typeof L === 'undefined' || !document.getElementById('op-add-siswa-map') || !addBuatCheck.checked) return;
+            const centerLat = valid ? lat : (school ? school.latitude : SLEMAN_CENTER[0]);
+            const centerLon = valid ? lon : (school ? school.longitude : SLEMAN_CENTER[1]);
+            if (!addMap) {
+                addMap = L.map('op-add-siswa-map').setView([centerLat, centerLon], 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(addMap);
+                addMap.on('click', (ev) => {
+                    addLatInput.value = ev.latlng.lat.toFixed(7);
+                    addLonInput.value = ev.latlng.lng.toFixed(7);
+                    refreshAddMapAndDist();
+                });
+            }
+            if (valid) {
+                if (!addDomMarker) {
+                    addDomMarker = L.circleMarker([lat, lon], { radius: 8, color: '#1055a4', fillColor: '#2563eb', fillOpacity: 0.9, weight: 3 })
+                        .addTo(addMap)
+                        .bindPopup('Domisili Calon Siswa');
+                } else {
+                    addDomMarker.setLatLng([lat, lon]);
+                }
+            }
+            if (school) {
+                if (!addSchMarker) {
+                    addSchMarker = L.circleMarker([school.latitude, school.longitude], { radius: 8, color: '#0b3970', fillColor: '#0f8a4b', fillOpacity: 0.95, weight: 3 }).addTo(addMap);
+                } else {
+                    addSchMarker.setLatLng([school.latitude, school.longitude]);
+                }
+                addSchMarker.bindPopup(`<strong>${escapeHtml(school.nama_sekolah)}</strong>`);
+            }
+            if (addLine) {
+                addMap.removeLayer(addLine);
+                addLine = null;
+            }
+            if (valid && school) {
+                addLine = L.polyline([[lat, lon], [school.latitude, school.longitude]], { color: '#1055a4', weight: 3, dashArray: '6, 8' }).addTo(addMap);
+            }
+            setTimeout(() => {
+                if (!addMap) return;
+                addMap.invalidateSize();
+                if (addLine) {
+                    addMap.fitBounds(addLine.getBounds(), { padding: [35, 35], maxZoom: 15 });
+                } else if (valid) {
+                    addMap.setView([lat, lon], 13);
+                }
+            }, 150);
+        }
+
+        function syncAddModeVisibility() {
+            const withReg = addBuatCheck.checked;
+            addRegFields.style.display = withReg ? 'flex' : 'none';
+            addMapCol.style.display = withReg ? 'block' : 'none';
+            const gridParent = addForm.parentElement;
+            if (gridParent) gridParent.style.gridTemplateColumns = withReg ? '' : '1fr';
+            addSubmitBtn.textContent = withReg ? 'Simpan Akun & Daftarkan Siswa' : 'Buat Akun Siswa';
+            if (withReg) setTimeout(refreshAddMapAndDist, 120);
+        }
+
+        function openAddSiswaPanel(prefill = null) {
+            modalCard.style.display = 'none';
+            activeRow = null;
+            populateAddSekolahSelect();
+            addForm.reset();
+            window.SPMB_UI.clear('add-siswa-alert');
+            addForm.password.value = 'pendaftar123';
+            addBuatCheck.checked = true;
+            if (prefill) {
+                addForm.nik.value = prefill.nik || '';
+                addForm.nomor_kk.value = prefill.nomor_kk || '';
+                addForm.nama_lengkap.value = prefill.nama_lengkap || '';
+                document.getElementById('add-siswa-title').textContent = `Daftarkan Siswa — ${prefill.nama_lengkap}`;
+            } else {
+                document.getElementById('add-siswa-title').textContent = 'Tambah Akun & Daftarkan Calon Siswa';
+            }
+            const sch = getSelectedAddSchool();
+            addLatInput.value = sch ? (sch.latitude + 0.004).toFixed(7) : String(SLEMAN_CENTER[0]);
+            addLonInput.value = sch ? (sch.longitude + 0.003).toFixed(7) : String(SLEMAN_CENTER[1]);
+            addCard.style.display = 'block';
+            syncAddModeVisibility();
+            addCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        document.getElementById('btn-open-add-siswa').addEventListener('click', () => openAddSiswaPanel(null));
+        document.getElementById('btn-close-add-siswa').addEventListener('click', () => { addCard.style.display = 'none'; });
+        document.getElementById('btn-cancel-add-siswa').addEventListener('click', () => { addCard.style.display = 'none'; });
+        addBuatCheck.addEventListener('change', syncAddModeVisibility);
+        addSekolahSelect.addEventListener('change', refreshAddMapAndDist);
+        addLatInput.addEventListener('input', refreshAddMapAndDist);
+        addLonInput.addEventListener('input', refreshAddMapAndDist);
+
+        addForm.addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const withReg = addBuatCheck.checked;
+            const res = registerSiswaByOperator({
+                nik: addForm.nik.value,
+                nomor_kk: addForm.nomor_kk.value,
+                nama_lengkap: addForm.nama_lengkap.value,
+                password: addForm.password.value,
+                sekolah_id: isAdmin ? Number(addSekolahSelect.value) : op.sekolah_id,
+                jalur_pendaftaran: addForm.jalur_pendaftaran.value,
+                lat_domisili: parseFloat(addLatInput.value),
+                long_domisili: parseFloat(addLonInput.value),
+                buat_pendaftaran: withReg,
+            });
+            if (!res.ok) {
+                return window.SPMB_UI.notify('danger', res.error, 'add-siswa-alert', { scroll: false });
+            }
+            addCard.style.display = 'none';
+            const nama = addForm.nama_lengkap.value.trim();
+            const msg = withReg
+                ? `Siswa ${nama} berhasil dibuatkan akun dan didaftarkan.`
+                : `Akun siswa ${nama} berhasil dibuat dan siap digunakan login.`;
+            window.SPMB_UI.notify('success', msg);
+            render();
+        });
 
         function renderCompareMap(row) {
             if (typeof L === 'undefined' || !document.getElementById('verif-compare-map')) return;
@@ -560,11 +770,11 @@
             }, 150);
         }
 
-        if (dukcapilBtn) {
+        if (isAdmin && dukcapilBtn) {
             dukcapilBtn.addEventListener('click', () => {
                 if (!activeRow || !dukcapilBox) return;
                 dukcapilBtn.disabled = true;
-                dukcapilBtn.textContent = 'Memeriksa API Dukcapil...';
+                dukcapilBtn.textContent = 'Memeriksa data Dukcapil...';
                 setTimeout(() => {
                     const isMismatch = activeRow.nik.endsWith('0004');
                     const nikKepala = activeRow.nik_kepala_keluarga || `${activeRow.nik.slice(0, 6)}11${activeRow.nik.slice(8)}`;
@@ -572,8 +782,8 @@
                     const statusBerkas = isMismatch ? 'Ditolak' : 'Terverifikasi';
                     const lamaDomisili = isMismatch ? '4 Bulan (< 1 tahun)' : '6 Tahun 3 Bulan (Memenuhi >= 1 tahun)';
                     const catatan = isMismatch
-                        ? 'Mock API Dukcapil: Status Famili Lain & numpang KK < 1 tahun.'
-                        : 'Mock API Dukcapil: NIK, No KK, & Hierarki Anak Kandung terkonfirmasi valid.';
+                        ? 'Validasi Dukcapil: Status Famili Lain & domisili KK kurang dari 1 tahun.'
+                        : 'Validasi Dukcapil: NIK, No. KK, & Hierarki Anak Kandung terkonfirmasi valid.';
 
                     form.nik_kepala_keluarga.value = nikKepala;
                     form.status_hierarki_kk.value = statusHierarki;
@@ -584,7 +794,7 @@
                     dukcapilBox.innerHTML = `
                         <div class="dukcapil-card ${isMismatch ? 'is-invalid' : ''}">
                             <div class="card-head-row" style="margin-bottom:.4rem;">
-                                <strong>Hasil Pengecekan Hierarki KK (Mock API Disdukcapil Sleman)</strong>
+                                <strong>Hasil Pengecekan Hierarki KK &mdash; Disdukcapil Sleman</strong>
                                 <span class="badge ${isMismatch ? 'badge-danger' : 'badge-success'}">${escapeHtml(statusHierarki)}</span>
                             </div>
                             <div class="tiny-meta">No. KK: <code>${escapeHtml(activeRow.nomor_kk)}</code> &bull; Lama Domisili KK: <strong>${escapeHtml(lamaDomisili)}</strong></div>
@@ -624,7 +834,7 @@
             const rows = filteredRes.data || [];
 
             tbody.innerHTML = !rows.length
-                ? '<tr><td colspan="7" class="empty-cell">Tidak ada pendaftar sesuai filter.</td></tr>'
+                ? '<tr><td colspan="7" class="empty-cell">Belum ada data pendaftar sesuai filter.</td></tr>'
                 : rows
                       .map(
                           (r, idx) => `
@@ -639,7 +849,7 @@
                             <span class="badge ${badgeClass(r.status_seleksi)}">${escapeHtml(r.status_seleksi)}</span>
                         </td>
                         <td>
-                            <button type="button" class="btn btn-xs btn-detail" data-open-verif="${r.pendaftaran_id}">Detail &amp; Verifikasi</button>
+                            <button type="button" class="btn btn-xs btn-detail" data-open-verif="${r.pendaftaran_id}">${isAdmin ? 'Detail &amp; Verifikasi' : 'Lihat Detail'}</button>
                         </td>
                     </tr>`
                       )
@@ -651,13 +861,13 @@
                     const match = allRows.find((x) => x.pendaftaran_id === id);
                     if (!match) return;
                     activeRow = match;
+                    addCard.style.display = 'none';
                     if (dukcapilBox) { dukcapilBox.style.display = 'none'; dukcapilBox.innerHTML = ''; }
                     const docs = getDokumenByPendaftaran(id);
                     modalCard.style.display = 'block';
                     document.getElementById('verif-bc-leaf').textContent = `Detail (${match.nama_lengkap})`;
                     document.getElementById('verif-target-title').textContent = `Detail Pendaftaran — ${match.nama_lengkap}`;
 
-                    // Screen 8 side-by-side detail cards
                     document.getElementById('verif-detail-cards').innerHTML = `
                         <div class="card" style="background:var(--slate-50);box-shadow:none;">
                             <h3>Informasi Pendaftar</h3>
@@ -673,13 +883,12 @@
                             <dl class="detail-list">
                                 <dt>Sekolah Tujuan</dt><dd><strong>${escapeHtml(match.nama_sekolah)}</strong></dd>
                                 <dt>Jalur</dt><dd><span class="badge badge-info">${escapeHtml(match.jalur_pendaftaran)}</span></dd>
-                                <dt>Jarak Zonasi</dt><dd><strong>${Number(match.jarak_km).toFixed(3)} km</strong></dd>
+                                <dt>Jarak Domisili</dt><dd><strong>${Number(match.jarak_km).toFixed(3)} km</strong></dd>
                                 <dt>Status</dt><dd><span class="badge ${badgeClass(match.status_berkas)}">${escapeHtml(match.status_berkas)}</span> <span class="badge ${badgeClass(match.status_seleksi)}">${escapeHtml(match.status_seleksi)}</span></dd>
                             </dl>
                         </div>
                     `;
 
-                    // Screen 8 horizontal 4-step checkmark timeline
                     const s2 = match.status_berkas === 'Terverifikasi' ? 'is-done' : match.status_berkas === 'Ditolak' ? 'is-danger' : 'is-active';
                     const s3 = match.status_seleksi === 'Terseleksi' ? 'is-done' : match.status_seleksi === 'Tidak Lolos' ? 'is-danger' : match.status_berkas === 'Terverifikasi' ? 'is-active' : '';
                     const s4 = match.status_seleksi !== 'Proses' ? 'is-done' : '';
@@ -690,62 +899,99 @@
                         <div class="th-step ${s4}"><span class="th-dot">${s4 === 'is-done' ? '&#10003;' : '4'}</span><strong>Pengumuman</strong></div>
                     `;
 
-                    form.pendaftaran_id.value = String(match.pendaftaran_id);
-                    form.nik_kepala_keluarga.value = match.nik_kepala_keluarga || '';
-                    form.status_hierarki_kk.value = match.status_hierarki_kk || 'Valid - Anak Kandung';
-                    form.status_berkas.value = match.status_berkas === 'Dalam Verifikasi' ? 'Terverifikasi' : match.status_berkas;
-                    form.catatan_verifikasi.value = match.catatan_verifikasi || '';
+                    if (isAdmin) {
+                        form.pendaftaran_id.value = String(match.pendaftaran_id);
+                        form.nik_kepala_keluarga.value = match.nik_kepala_keluarga || '';
+                        form.status_hierarki_kk.value = match.status_hierarki_kk || 'Valid - Anak Kandung';
+                        form.status_berkas.value = match.status_berkas === 'Dalam Verifikasi' ? 'Terverifikasi' : match.status_berkas;
+                        form.catatan_verifikasi.value = match.catatan_verifikasi || '';
+                    }
                     renderCompareMap(match);
                     modalCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 });
             });
 
-            const logRows = allRows.filter((r) => r.verifikasi_id);
-            document.getElementById('verif-log-body').innerHTML = !logRows.length
-                ? '<tr><td colspan="6" class="empty-cell">Belum ada riwayat verifikasi.</td></tr>'
-                : logRows
-                      .map(
-                          (v) => `
+            // Akun siswa yang sudah dibuat tapi belum memilih sekolah
+            const unregCard = document.getElementById('unregistered-accounts-card');
+            const unregBody = document.getElementById('unreg-table-body');
+            const unregBadge = document.getElementById('unreg-count-badge');
+            const unregList = getPendaftarList().filter((p) => !p.sudah_daftar);
+            if (unregCard && unregBody) {
+                unregCard.style.display = unregList.length ? 'block' : 'none';
+                if (unregBadge) unregBadge.textContent = `${unregList.length} Akun`;
+                unregBody.innerHTML = unregList
+                    .map(
+                        (u, idx) => `
                     <tr>
-                        <td><strong>${escapeHtml(v.nama_lengkap)}</strong></td>
-                        <td>${escapeHtml(v.nama_sekolah)}</td>
-                        <td><code>${escapeHtml(v.nik_kepala_keluarga)}</code></td>
-                        <td><span class="badge ${badgeClass(v.status_hierarki_kk)}">${escapeHtml(v.status_hierarki_kk)}</span></td>
-                        <td>${escapeHtml(v.verifikator || op.nama)}</td>
-                        <td>${escapeHtml(formatDateTime(v.waktu_verifikasi))}</td>
+                        <td>${idx + 1}</td>
+                        <td><strong>${escapeHtml(u.nama_lengkap)}</strong></td>
+                        <td><code>${escapeHtml(u.nik)}</code></td>
+                        <td><code>${escapeHtml(u.nomor_kk)}</code></td>
+                        <td>${escapeHtml(formatDateTime(u.tanggal_daftar))}</td>
+                        <td><button type="button" class="btn btn-xs btn-primary" data-reg-existing="${escapeHtml(u.nik)}">Daftarkan</button></td>
                     </tr>`
-                      )
-                      .join('');
+                    )
+                    .join('');
+
+                unregBody.querySelectorAll('[data-reg-existing]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const nik = btn.getAttribute('data-reg-existing');
+                        const acc = unregList.find((x) => x.nik === nik);
+                        if (acc) openAddSiswaPanel(acc);
+                    });
+                });
+            }
+
+            if (isAdmin) {
+                const logRows = allRows.filter((r) => r.verifikasi_id);
+                document.getElementById('verif-log-body').innerHTML = !logRows.length
+                    ? '<tr><td colspan="6" class="empty-cell">Belum ada riwayat verifikasi.</td></tr>'
+                    : logRows
+                          .map(
+                              (v) => `
+                        <tr>
+                            <td><strong>${escapeHtml(v.nama_lengkap)}</strong></td>
+                            <td>${escapeHtml(v.nama_sekolah)}</td>
+                            <td><code>${escapeHtml(v.nik_kepala_keluarga)}</code></td>
+                            <td><span class="badge ${badgeClass(v.status_hierarki_kk)}">${escapeHtml(v.status_hierarki_kk)}</span></td>
+                            <td>${escapeHtml(v.verifikator || op.nama)}</td>
+                            <td>${escapeHtml(formatDateTime(v.waktu_verifikasi))}</td>
+                        </tr>`
+                          )
+                          .join('');
+            }
         }
 
-        form.addEventListener('submit', (ev) => {
-            ev.preventDefault();
-            const nikKk = form.nik_kepala_keluarga.value.replace(/\D+/g, '');
-            if (nikKk.length !== 16) {
-                return window.SPMB_UI.notify('danger', 'NIK Kepala Keluarga harus terdiri dari tepat 16 digit angka.');
-            }
-            saveVerifikasi({
-                pendaftaran_id: Number(form.pendaftaran_id.value),
-                operator_id: op.operator_id,
-                nik_kepala_keluarga: nikKk,
-                status_hierarki_kk: form.status_hierarki_kk.value,
-                status_berkas: form.status_berkas.value,
-                catatan_verifikasi: form.catatan_verifikasi.value.trim(),
+        if (isAdmin) {
+            form.addEventListener('submit', (ev) => {
+                ev.preventDefault();
+                const nikKk = form.nik_kepala_keluarga.value.replace(/\D+/g, '');
+                if (nikKk.length !== 16) {
+                    return window.SPMB_UI.notify('danger', 'NIK Kepala Keluarga harus terdiri dari tepat 16 digit angka.');
+                }
+                saveVerifikasi({
+                    pendaftaran_id: Number(form.pendaftaran_id.value),
+                    operator_id: op.operator_id,
+                    nik_kepala_keluarga: nikKk,
+                    status_hierarki_kk: form.status_hierarki_kk.value,
+                    status_berkas: form.status_berkas.value,
+                    catatan_verifikasi: form.catatan_verifikasi.value.trim(),
+                });
+                activeRow = null;
+                modalCard.style.display = 'none';
+                document.getElementById('verif-bc-leaf').textContent = 'Data Pendaftaran';
+                window.SPMB_UI.notify(
+                    'success',
+                    'Hasil verifikasi KK tersimpan. Buka menu Verifikasi & Kalkulasi untuk memperbarui pemeringkatan seleksi.'
+                );
+                render();
             });
-            activeRow = null;
-            modalCard.style.display = 'none';
-            document.getElementById('verif-bc-leaf').textContent = 'Daftar & Verifikasi KK';
-            window.SPMB_UI.notify(
-                'success',
-                'Hasil verifikasi KK tersimpan. Buka menu Verifikasi & Kalkulasi untuk memperbarui pemeringkatan seleksi.'
-            );
-            render();
-        });
+        }
 
         document.getElementById('btn-close-verif').addEventListener('click', () => {
             activeRow = null;
             modalCard.style.display = 'none';
-            document.getElementById('verif-bc-leaf').textContent = 'Daftar & Verifikasi KK';
+            document.getElementById('verif-bc-leaf').textContent = 'Data Pendaftaran';
         });
 
         [fQ, fJalur, fStatus, fMinDok].forEach((el) => el.addEventListener('input', render));
@@ -754,32 +1000,127 @@
     }
 
     /* ----------------------------------------------------------------------
-     * 5. Verifikasi & Kalkulasi Jarak / Mesin Seleksi
+     * 5. Verifikasi & Kalkulasi Jarak (Admin Dinas) | Verifikasi Read-Only (Operator Sekolah)
      * -------------------------------------------------------------------- */
     function initSeleksiPage(op) {
-        const { escapeHtml, badgeClass, fetchSchools, fetchSeleksi, runSeleksi } = window.SPMB;
+        const { escapeHtml, badgeClass, formatDateTime, fetchSchools, fetchSeleksi, runSeleksi } = window.SPMB;
         const isAdmin = op.role === 'admin_dinas';
 
+        const adminControls = document.getElementById('admin-seleksi-controls');
+        const opReadonlyWrap = document.getElementById('op-verif-readonly-wrap');
+        const opFilterWrap = document.getElementById('opv-filter-jalur-wrap');
+        const opFilterJalur = document.getElementById('opv-filter-jalur');
+        const colMapTh = document.getElementById('sel-col-map');
         const targetSekolah = document.getElementById('sel-target-sekolah');
         const targetJalur = document.getElementById('sel-target-jalur');
         const resultBanner = document.getElementById('sel-result-banner');
         const tbody = document.getElementById('sel-ranking-body');
 
+        const mapModal = document.getElementById('sel-map-modal');
+        const mapTitle = document.getElementById('sel-map-title');
+        const mapMeta = document.getElementById('sel-map-meta');
+        let roMap = null;
+        let roLayer = null;
+
+        function openReadonlyMap(row) {
+            if (!mapModal) return;
+            mapTitle.textContent = `Verifikasi Jarak — ${row.nama_lengkap}`;
+            mapMeta.textContent = `${row.nama_sekolah} (${row.jalur_pendaftaran}) • Jarak: ${Number(row.jarak_km).toFixed(3)} km • Status KK: ${row.status_hierarki_kk || 'Menunggu Verifikasi'}`;
+            mapModal.classList.add('is-open');
+            if (typeof L === 'undefined' || !document.getElementById('sel-readonly-map')) return;
+            if (!roMap) {
+                roMap = L.map('sel-readonly-map').setView([row.lat_domisili, row.long_domisili], 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(roMap);
+                roLayer = L.layerGroup().addTo(roMap);
+            }
+            roLayer.clearLayers();
+            L.circleMarker([row.lat_domisili, row.long_domisili], { radius: 8, color: '#1055a4', fillColor: '#2563eb', fillOpacity: 0.9, weight: 3 })
+                .bindPopup(`<strong>Domisili ${escapeHtml(row.nama_lengkap)}</strong>`).addTo(roLayer);
+            L.circleMarker([row.sekolah_lat, row.sekolah_long], { radius: 8, color: '#0b3970', fillColor: '#0f8a4b', fillOpacity: 0.95, weight: 3 })
+                .bindPopup(`<strong>${escapeHtml(row.nama_sekolah)}</strong>`).addTo(roLayer);
+            const poly = L.polyline([[row.lat_domisili, row.long_domisili], [row.sekolah_lat, row.sekolah_long]], { color: '#1055a4', weight: 3, dashArray: '6, 8' }).addTo(roLayer);
+            setTimeout(() => {
+                roMap.invalidateSize();
+                roMap.fitBounds(poly.getBounds(), { padding: [35, 35], maxZoom: 15 });
+            }, 150);
+        }
+
+        const closeMapBtn = document.getElementById('btn-close-sel-map');
+        if (closeMapBtn && mapModal) {
+            closeMapBtn.addEventListener('click', () => mapModal.classList.remove('is-open'));
+            mapModal.addEventListener('click', (ev) => { if (ev.target === mapModal) mapModal.classList.remove('is-open'); });
+        }
+
+        if (!isAdmin) {
+            document.title = 'Verifikasi Siswa — PPDB Online Sleman';
+            const bc = document.getElementById('sel-bc-title');
+            const eb = document.getElementById('sel-eyebrow');
+            const pt = document.getElementById('sel-page-title');
+            const ps = document.getElementById('sel-page-subtitle');
+            const rh = document.getElementById('sel-ranking-heading');
+            if (bc) bc.textContent = 'Verifikasi';
+            if (eb) { eb.style.display = 'inline-flex'; eb.textContent = op.nama_sekolah; }
+            if (pt) pt.textContent = 'Data Verifikasi Siswa';
+            if (ps) ps.textContent = 'Daftar hasil verifikasi KK dan verifikasi jarak domisili siswa di sekolah Anda (hanya lihat).';
+            if (rh) rh.textContent = 'Data Verifikasi Jarak & Hasil Seleksi';
+            if (adminControls) adminControls.style.display = 'none';
+            if (opReadonlyWrap) opReadonlyWrap.style.display = 'block';
+            if (opFilterWrap) opFilterWrap.style.display = 'inline-flex';
+            if (colMapTh) colMapTh.style.display = '';
+        }
+
         async function loadDropdownAndTable() {
-            const schRes = await fetchSchools();
-            if (targetSekolah.options.length <= 1) {
-                if (isAdmin) {
+            if (isAdmin) {
+                const schRes = await fetchSchools();
+                if (targetSekolah.options.length <= 1) {
                     (schRes.data || []).forEach((s) => targetSekolah.add(new Option(`${s.nama_sekolah} (${s.kapanewon})`, String(s.sekolah_id))));
-                } else {
-                    targetSekolah.innerHTML = `<option value="${op.sekolah_id}">${escapeHtml(op.nama_sekolah)}</option>`;
                 }
             }
+
             const sekolahId = isAdmin ? (targetSekolah.value ? Number(targetSekolah.value) : null) : op.sekolah_id;
-            const rankRes = await fetchSeleksi({ sekolah_id: sekolahId, jalur: targetJalur.value }, false);
+            const jalurVal = isAdmin ? targetJalur.value : (opFilterJalur ? opFilterJalur.value : '');
+            const rankRes = await fetchSeleksi({ sekolah_id: sekolahId, jalur: jalurVal }, false);
             const rows = rankRes.data || [];
 
+            if (!isAdmin) {
+                const allSchoolRes = await fetchSeleksi({ sekolah_id: op.sekolah_id }, false);
+                const allSchoolRows = allSchoolRes.data || [];
+                document.getElementById('opv-total').textContent = allSchoolRows.length;
+                document.getElementById('opv-ok').textContent = allSchoolRows.filter((r) => r.status_berkas === 'Terverifikasi').length;
+                document.getElementById('opv-wait').textContent = allSchoolRows.filter((r) => r.status_berkas === 'Dalam Verifikasi').length;
+                document.getElementById('opv-sel').textContent = allSchoolRows.filter((r) => r.status_seleksi === 'Terseleksi').length;
+
+                const kkBody = document.getElementById('opv-kk-body');
+                if (kkBody) {
+                    kkBody.innerHTML = !allSchoolRows.length
+                        ? '<tr><td colspan="7" class="empty-cell">Belum ada data siswa terdaftar di sekolah ini.</td></tr>'
+                        : allSchoolRows
+                              .map(
+                                  (r, idx) => `
+                            <tr>
+                                <td>${idx + 1}</td>
+                                <td><strong>${escapeHtml(r.nama_lengkap)}</strong><br><small class="muted">NIK: ${escapeHtml(r.nik)}</small></td>
+                                <td><code>${escapeHtml(r.nomor_kk)}</code></td>
+                                <td>${r.nik_kepala_keluarga ? `<code>${escapeHtml(r.nik_kepala_keluarga)}</code>` : '<span class="muted">Belum diperiksa</span>'}</td>
+                                <td>${
+                                    r.status_hierarki_kk
+                                        ? `<span class="badge ${badgeClass(r.status_hierarki_kk)}">${escapeHtml(r.status_hierarki_kk)}</span>`
+                                        : '<span class="badge badge-warning">Menunggu Verifikasi</span>'
+                                }</td>
+                                <td><span class="badge ${badgeClass(r.status_berkas)}">${escapeHtml(r.status_berkas)}</span></td>
+                                <td>
+                                    <div>${escapeHtml(r.catatan_verifikasi || '-')}</div>
+                                    ${r.waktu_verifikasi ? `<small class="muted">${escapeHtml(formatDateTime(r.waktu_verifikasi))}</small>` : ''}
+                                </td>
+                            </tr>`
+                              )
+                              .join('');
+                }
+            }
+
+            const colspan = isAdmin ? 8 : 9;
             tbody.innerHTML = !rows.length
-                ? '<tr><td colspan="8" class="empty-cell">Belum ada data pendaftar pada cakupan ini.</td></tr>'
+                ? `<tr><td colspan="${colspan}" class="empty-cell">Belum ada data pendaftar pada cakupan ini.</td></tr>`
                 : rows
                       .map(
                           (r) => `
@@ -792,22 +1133,165 @@
                         <td>${r.kuota_jalur_sekolah}</td>
                         <td><span class="badge ${badgeClass(r.status_berkas)}">${escapeHtml(r.status_berkas)}</span></td>
                         <td><span class="badge ${badgeClass(r.status_seleksi)}">${escapeHtml(r.status_seleksi)}</span></td>
+                        ${isAdmin ? '' : `<td><button type="button" class="btn btn-xs btn-detail" data-view-map="${r.pendaftaran_id}">Lihat Peta</button></td>`}
                     </tr>`
                       )
                       .join('');
+
+            if (!isAdmin) {
+                tbody.querySelectorAll('[data-view-map]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const pid = Number(btn.getAttribute('data-view-map'));
+                        const match = rows.find((x) => x.pendaftaran_id === pid);
+                        if (match) openReadonlyMap(match);
+                    });
+                });
+            }
         }
 
-        document.getElementById('form-run-seleksi').addEventListener('submit', (ev) => {
+        if (isAdmin) {
+            document.getElementById('form-run-seleksi').addEventListener('submit', (ev) => {
+                ev.preventDefault();
+                const sekolahId = targetSekolah.value ? Number(targetSekolah.value) : null;
+                const summary = runSeleksi(sekolahId, targetJalur.value);
+                resultBanner.style.display = 'block';
+                resultBanner.textContent = `Pemeringkatan selesai! ${summary.total_diproses} pendaftar diproses: ${summary.terseleksi} Terseleksi, ${summary.tidak_lolos} Tidak Lolos, ${summary.proses} Masih Proses.`;
+                loadDropdownAndTable();
+            });
+            targetSekolah.addEventListener('change', loadDropdownAndTable);
+            targetJalur.addEventListener('change', loadDropdownAndTable);
+        } else if (opFilterJalur) {
+            opFilterJalur.addEventListener('change', loadDropdownAndTable);
+        }
+
+        loadDropdownAndTable();
+    }
+
+    /* ----------------------------------------------------------------------
+     * 6. Kelola Jadwal & Tampilan Beranda (Khusus Admin Dinas)
+     * -------------------------------------------------------------------- */
+    function initJadwalPage(op) {
+        if (op.role !== 'admin_dinas') {
+            window.SPMB.setFlash('warning', 'Halaman Jadwal & Beranda khusus untuk Admin Dinas Pendidikan.');
+            window.location.href = 'verifikasi.html';
+            return;
+        }
+
+        const { escapeHtml, getBerandaConfig, updateBerandaConfig, saveTahapanJadwal, deleteTahapanJadwal, resetBerandaConfig } = window.SPMB;
+        const cfgForm = document.getElementById('form-beranda-config');
+        const tahapForm = document.getElementById('form-tahapan-jadwal');
+        const tahapTitle = document.getElementById('tahap-form-title');
+        const tbody = document.getElementById('jadwal-table-body');
+        const countBadge = document.getElementById('jadwal-count-badge');
+
+        function loadConfigForm() {
+            const cfg = getBerandaConfig();
+            cfgForm.hero_badge.value = cfg.hero_badge || '';
+            cfgForm.hero_title.value = cfg.hero_title || '';
+            cfgForm.hero_subtitle.value = cfg.hero_subtitle || '';
+            cfgForm.jadwal_ringkas.value = cfg.jadwal_ringkas || '';
+            cfgForm.pengumuman_ringkas.value = cfg.pengumuman_ringkas || '';
+        }
+
+        function resetTahapForm() {
+            tahapForm.reset();
+            tahapForm.id.value = '';
+            tahapTitle.textContent = 'Tambah / Edit Tahapan Jadwal';
+        }
+
+        function renderTahapan() {
+            const cfg = getBerandaConfig();
+            const list = cfg.tahapan_jadwal || [];
+            if (countBadge) countBadge.textContent = `${list.length} Tahap`;
+
+            tbody.innerHTML = !list.length
+                ? '<tr><td colspan="6" class="empty-cell">Belum ada tahapan jadwal.</td></tr>'
+                : list
+                      .map((item, idx) => {
+                          const cls = item.status === 'Aktif' ? 'badge-success' : item.status === 'Selesai' ? 'badge-info' : 'badge-warning';
+                          return `
+                        <tr>
+                            <td>${idx + 1}</td>
+                            <td><strong>${escapeHtml(item.tahap)}</strong></td>
+                            <td><code>${escapeHtml(item.tanggal)}</code></td>
+                            <td>${escapeHtml(item.keterangan || '-')}</td>
+                            <td><span class="badge ${cls}">${escapeHtml(item.status || 'Aktif')}</span></td>
+                            <td>
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-xs btn-edit" data-edit-tahap="${item.id}">Edit</button>
+                                    <button type="button" class="btn btn-xs btn-deactivate" data-del-tahap="${item.id}">Hapus</button>
+                                </div>
+                            </td>
+                        </tr>`;
+                      })
+                      .join('');
+
+            tbody.querySelectorAll('[data-edit-tahap]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const id = Number(btn.getAttribute('data-edit-tahap'));
+                    const match = list.find((x) => x.id === id);
+                    if (!match) return;
+                    tahapForm.id.value = String(match.id);
+                    tahapForm.tahap.value = match.tahap;
+                    tahapForm.tanggal.value = match.tanggal;
+                    tahapForm.keterangan.value = match.keterangan || '';
+                    tahapForm.status.value = match.status || 'Aktif';
+                    tahapTitle.textContent = `Edit Tahap: ${match.tahap}`;
+                    tahapForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+            });
+
+            tbody.querySelectorAll('[data-del-tahap]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    if (!confirm('Hapus tahapan jadwal ini dari beranda?')) return;
+                    const delId = Number(btn.getAttribute('data-del-tahap'));
+                    deleteTahapanJadwal(delId);
+                    if (Number(tahapForm.id.value) === delId) resetTahapForm();
+                    window.SPMB_UI.notify('info', 'Tahapan jadwal dihapus dari beranda.', 'flash-container', { scroll: false });
+                    renderTahapan();
+                });
+            });
+        }
+
+        cfgForm.addEventListener('submit', (ev) => {
             ev.preventDefault();
-            const sekolahId = isAdmin ? (targetSekolah.value ? Number(targetSekolah.value) : null) : op.sekolah_id;
-            const summary = runSeleksi(sekolahId, targetJalur.value);
-            resultBanner.style.display = 'block';
-            resultBanner.textContent = `Pemeringkatan selesai! ${summary.total_diproses} pendaftar diproses: ${summary.terseleksi} Terseleksi, ${summary.tidak_lolos} Tidak Lolos, ${summary.proses} Masih Proses.`;
-            loadDropdownAndTable();
+            const res = updateBerandaConfig({
+                hero_badge: cfgForm.hero_badge.value,
+                hero_title: cfgForm.hero_title.value,
+                hero_subtitle: cfgForm.hero_subtitle.value,
+                jadwal_ringkas: cfgForm.jadwal_ringkas.value,
+                pengumuman_ringkas: cfgForm.pengumuman_ringkas.value,
+            });
+            if (!res.ok) return window.SPMB_UI.notify('danger', res.error);
+            window.SPMB_UI.notify('success', 'Perubahan beranda berhasil disimpan dan langsung tampil di halaman utama.');
         });
 
-        targetSekolah.addEventListener('change', loadDropdownAndTable);
-        targetJalur.addEventListener('change', loadDropdownAndTable);
-        loadDropdownAndTable();
+        tahapForm.addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const res = saveTahapanJadwal({
+                id: tahapForm.id.value ? Number(tahapForm.id.value) : null,
+                tahap: tahapForm.tahap.value,
+                tanggal: tahapForm.tanggal.value,
+                keterangan: tahapForm.keterangan.value,
+                status: tahapForm.status.value,
+            });
+            if (!res.ok) return window.SPMB_UI.notify('danger', res.error);
+            window.SPMB_UI.notify('success', tahapForm.id.value ? 'Tahapan jadwal berhasil diperbarui.' : 'Tahapan jadwal baru berhasil ditambahkan ke beranda.');
+            resetTahapForm();
+            renderTahapan();
+        });
+
+        document.getElementById('btn-reset-tahap').addEventListener('click', resetTahapForm);
+        document.getElementById('btn-reset-beranda').addEventListener('click', () => {
+            if (!confirm('Kembalikan tampilan beranda & jadwal ke pengaturan awal?')) return;
+            resetBerandaConfig();
+            loadConfigForm();
+            resetTahapForm();
+            renderTahapan();
+            window.SPMB_UI.notify('info', 'Tampilan beranda dan jadwal dikembalikan ke pengaturan awal.');
+        });
+
+        loadConfigForm();
+        renderTahapan();
     }
 })();

@@ -23,10 +23,41 @@
     });
 
     function initBerandaPortal() {
-        const { escapeHtml, formatNumber, badgeClass, fetchSchools, fetchSeleksi } = window.SPMB;
+        const { escapeHtml, formatNumber, badgeClass, fetchSchools, fetchSeleksi, getBerandaConfig } = window.SPMB;
+
+        function renderBerandaConfig() {
+            if (typeof getBerandaConfig !== 'function') return;
+            const cfg = getBerandaConfig();
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el && val) el.textContent = val; };
+            setTxt('beranda-hero-badge', cfg.hero_badge);
+            setTxt('beranda-hero-title', cfg.hero_title);
+            setTxt('beranda-hero-subtitle', cfg.hero_subtitle);
+            setTxt('beranda-jadwal-ringkas', cfg.jadwal_ringkas);
+            setTxt('beranda-pengumuman-ringkas', cfg.pengumuman_ringkas);
+
+            const jadwalBody = document.getElementById('beranda-jadwal-body');
+            if (jadwalBody) {
+                const items = Array.isArray(cfg.tahapan_jadwal) ? cfg.tahapan_jadwal : [];
+                jadwalBody.innerHTML = !items.length
+                    ? '<tr><td colspan="5" class="empty-cell">Belum ada jadwal yang dipublikasikan.</td></tr>'
+                    : items
+                          .map((item, idx) => {
+                              const cls = item.status === 'Aktif' ? 'badge-success' : item.status === 'Selesai' ? 'badge-info' : 'badge-warning';
+                              return `
+                            <tr>
+                                <td>${idx + 1}</td>
+                                <td><strong>${escapeHtml(item.tahap)}</strong></td>
+                                <td><code>${escapeHtml(item.tanggal)}</code></td>
+                                <td>${escapeHtml(item.keterangan || '-')}</td>
+                                <td><span class="badge ${cls}">${escapeHtml(item.status || 'Aktif')}</span></td>
+                            </tr>`;
+                          })
+                          .join('');
+            }
+        }
+        renderBerandaConfig();
 
         const seleksiBody = document.getElementById('seleksi-table-body');
-        const modeBadge = document.getElementById('data-source-badge');
         const simLabel = document.getElementById('sim-coords-label');
         const nearestBox = document.getElementById('nearest-schools-box');
 
@@ -156,7 +187,6 @@
                 lon: simCoords ? simCoords.lon : null,
             });
             lastSchools = res.data || [];
-            if (modeBadge) modeBadge.textContent = res.source === 'backend' ? 'Backend Live' : 'Frontend Preview';
 
             if (res.summary) {
                 const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = formatNumber(v); };
@@ -300,7 +330,7 @@
                                 <dt>Total Daya Tampung</dt><dd><strong>${s.total_kuota} siswa</strong></dd>
                                 <dt>Pendaftar Saat Ini</dt><dd>${s.total_pendaftar} siswa (${s.total_terseleksi} terseleksi)</dd>
                             </dl>
-                            <h3>Rincian Kuota 4 Jalur (Tabel 4 Juknis Sleman)</h3>
+                            <h3>Rincian Kuota 4 Jalur</h3>
                             <div class="quota-mini-grid">
                                 <div><span>Zonasi</span><strong>${s.kuota_zonasi}</strong></div>
                                 <div><span>Afirmasi</span><strong>${s.kuota_afirmasi}</strong></div>

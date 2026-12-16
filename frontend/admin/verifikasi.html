@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Pendaftaran & Detail Verifikasi KK — PPDB Online Sleman</title>
+    <title>Data Pendaftaran — PPDB Online Sleman</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -18,16 +18,20 @@
             <header class="dashboard-topbar">
                 <div class="btn-group">
                     <button type="button" class="mobile-sidebar-btn" id="btn-mobile-sidebar">&#9776; Menu</button>
-                    <div class="breadcrumb">Beranda &rsaquo; Data Pendaftaran &rsaquo; <strong id="verif-bc-leaf">Daftar &amp; Verifikasi KK</strong></div>
+                    <div class="breadcrumb">Beranda &rsaquo; <strong id="verif-bc-leaf">Data Pendaftaran</strong></div>
                 </div>
-                <a href="seleksi.html" class="btn btn-sm btn-primary">Verifikasi &amp; Kalkulasi &rarr;</a>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-sm btn-primary" id="btn-open-add-siswa">+ Tambah &amp; Daftarkan Siswa</button>
+                    <a href="seleksi.html" class="btn btn-sm btn-outline" id="btn-topbar-kalkulasi">Verifikasi &amp; Kalkulasi &rarr;</a>
+                </div>
             </header>
 
             <main class="dashboard-content">
                 <div class="page-head">
                     <div>
-                        <span class="eyebrow" id="op-scope-eyebrow">Panel Verifikator</span>
-                        <h1>Data Pendaftaran &amp; Verifikasi Hierarki KK</h1>
+                        <span class="eyebrow" id="op-scope-eyebrow">Panel Pendaftaran</span>
+                        <h1 id="verif-page-title">Data Pendaftaran</h1>
+                        <p class="muted" id="verif-page-subtitle">Kelola data calon siswa, buat akun siswa baru, dan pantau pendaftaran sekolah.</p>
                     </div>
                 </div>
 
@@ -41,7 +45,95 @@
                     <div class="stat-card"><small>Terseleksi</small><strong class="stat-val text-blue" id="st-sel">0</strong></div>
                 </div>
 
-                <!-- Detail Pendaftaran Panel (Mockup Screen 8 + Cek Otomatis Disdukcapil + Map) -->
+                <!-- Form Tambah Data Siswa, Buat Akun & Daftarkan Siswa -->
+                <section class="card" id="op-add-siswa-card" style="display:none;margin-bottom:1.5rem;border:2px solid var(--blue-500);">
+                    <div class="card-head-row">
+                        <div>
+                            <h2 id="add-siswa-title">Tambah Akun &amp; Daftarkan Calon Siswa</h2>
+                            <p class="muted" style="margin:.15rem 0 0;font-size:.86rem;">Buat akun siswa baru dan langsung daftarkan ke sekolah tujuan dalam satu form.</p>
+                        </div>
+                        <button type="button" class="btn btn-xs btn-ghost" id="btn-close-add-siswa">Tutup &times;</button>
+                    </div>
+                    <div id="add-siswa-alert"></div>
+                    <div class="grid-2-asymmetric" style="margin-top:.75rem;">
+                        <form id="form-op-add-siswa" class="form-grid" novalidate>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label for="add_nik">NIK Siswa (16 Digit)</label>
+                                    <input type="text" id="add_nik" name="nik" maxlength="16" inputmode="numeric" placeholder="3404010000000088" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="add_kk">Nomor KK (16 Digit)</label>
+                                    <input type="text" id="add_kk" name="nomor_kk" maxlength="16" inputmode="numeric" placeholder="3404019900000088" required>
+                                </div>
+                            </div>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label for="add_nama">Nama Lengkap Siswa</label>
+                                    <input type="text" id="add_nama" name="nama_lengkap" maxlength="150" placeholder="Sesuai KK / Ijazah" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="add_pass">Password Akun Siswa</label>
+                                    <input type="text" id="add_pass" name="password" value="pendaftar123" minlength="6" placeholder="Min. 6 karakter" required>
+                                </div>
+                            </div>
+
+                            <label class="radio-card" style="margin-top:.15rem;">
+                                <input type="checkbox" id="add_buat_pendaftaran" name="buat_pendaftaran" checked>
+                                <span>Langsung daftarkan siswa ke sekolah (jika tidak dicentang, hanya membuat akun siswa)</span>
+                            </label>
+
+                            <div id="add-reg-fields" class="form-grid">
+                                <div class="form-row-2">
+                                    <div class="form-group">
+                                        <label for="add_sekolah">Sekolah Tujuan</label>
+                                        <select id="add_sekolah" name="sekolah_id"></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="add_jalur">Jalur Pendaftaran</label>
+                                        <select id="add_jalur" name="jalur_pendaftaran">
+                                            <option value="Zonasi">Zonasi</option>
+                                            <option value="Afirmasi">Afirmasi</option>
+                                            <option value="Prestasi">Prestasi</option>
+                                            <option value="Perpindahan Orang Tua">Perpindahan Orang Tua</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row-2">
+                                    <div class="form-group">
+                                        <label for="add_lat">Latitude Domisili</label>
+                                        <input type="number" step="0.0000001" id="add_lat" name="lat_domisili" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="add_lon">Longitude Domisili</label>
+                                        <input type="number" step="0.0000001" id="add_lon" name="long_domisili" required>
+                                    </div>
+                                </div>
+                                <div class="distance-meter">
+                                    <div><small>Perkiraan Jarak ke Sekolah</small><strong id="add-live-dist">-- km</strong></div>
+                                    <small class="muted">Klik peta di samping untuk geser titik rumah</small>
+                                </div>
+                            </div>
+
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary" id="btn-submit-add-siswa">Simpan Akun &amp; Daftarkan Siswa</button>
+                                <button type="button" class="btn btn-ghost" id="btn-cancel-add-siswa">Batal</button>
+                            </div>
+                        </form>
+
+                        <div id="add-map-col">
+                            <h3>Pilih Titik Domisili Siswa di Peta</h3>
+                            <p class="muted" style="font-size:.84rem;margin:.2rem 0 .65rem;">Klik pada peta untuk menentukan lokasi rumah calon siswa secara akurat.</p>
+                            <div id="op-add-siswa-map" class="map-box-sm" style="height:310px;"></div>
+                            <div class="map-legend">
+                                <span><i class="dot dot-blue"></i> Domisili Siswa</span>
+                                <span><i class="dot dot-teal"></i> Lokasi Sekolah</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Detail Pendaftaran Panel (Admin Dinas: Verifikasi + Peta | Operator Sekolah: Read-Only Detail + Peta) -->
                 <section class="card" id="verif-editor-card" style="display:none;margin-bottom:1.5rem;border:2px solid var(--blue-500);">
                     <div class="card-head-row">
                         <h2 id="verif-target-title">Detail Pendaftaran</h2>
@@ -58,8 +150,8 @@
                     <div class="timeline-horizontal" id="verif-stepper-horizontal"></div>
                     <div id="dukcapil-result-box" style="display:none;"></div>
 
-                    <div class="grid-2-asymmetric" style="margin-top:1rem;">
-                        <div>
+                    <div class="grid-2-asymmetric" id="verif-bottom-grid" style="margin-top:1rem;">
+                        <div id="verif-form-column">
                             <h3>Keputusan Verifikasi Berkas &amp; Hierarki KK</h3>
                             <form id="form-verifikasi-kk" class="form-grid">
                                 <input type="hidden" name="pendaftaran_id">
@@ -92,7 +184,7 @@
                             </form>
                         </div>
                         <div>
-                            <h3>Peta Verifikasi Domisili vs Sekolah</h3>
+                            <h3>Peta Domisili Siswa vs Sekolah</h3>
                             <div id="verif-compare-map" class="map-box-sm"></div>
                             <div class="map-legend">
                                 <span><i class="dot dot-blue"></i> Domisili Pendaftar</span>
@@ -120,7 +212,7 @@
                         </select>
                         <select id="verif-mindok">
                             <option value="0">Semua Kelengkapan</option>
-                            <option value="2">Dokumen &ge; 2 (Query #4)</option>
+                            <option value="2">Dokumen Lengkap (&ge; 2 Berkas)</option>
                         </select>
                     </div>
                     <div class="table-wrap">
@@ -133,8 +225,24 @@
                     </div>
                 </section>
 
-                <section class="card" style="margin-top:1.4rem;">
-                    <h2>Riwayat Verifikasi Hierarki KK (Query #2)</h2>
+                <!-- Daftar Akun Siswa yang Belum Mendaftar Sekolah (Berguna saat Operator membuat akun dulu) -->
+                <section class="card" id="unregistered-accounts-card" style="margin-top:1.4rem;display:none;">
+                    <div class="card-head-row">
+                        <h2>Akun Siswa Belum Memilih Sekolah</h2>
+                        <span class="badge badge-warning" id="unreg-count-badge">0 Akun</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr><th>No</th><th>Nama Lengkap</th><th>NIK</th><th>Nomor KK</th><th>Tanggal Buat Akun</th><th>Aksi</th></tr>
+                            </thead>
+                            <tbody id="unreg-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="card" id="verif-log-card" style="margin-top:1.4rem;">
+                    <h2>Riwayat Verifikasi Hierarki KK</h2>
                     <div class="table-wrap">
                         <table class="table">
                             <thead>

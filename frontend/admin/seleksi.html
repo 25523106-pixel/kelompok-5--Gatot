@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body data-page="admin-seleksi" data-active="seleksi" data-root="../">
@@ -17,22 +18,24 @@
             <header class="dashboard-topbar">
                 <div class="btn-group">
                     <button type="button" class="mobile-sidebar-btn" id="btn-mobile-sidebar">&#9776; Menu</button>
-                    <div class="breadcrumb">Beranda &rsaquo; <strong>Verifikasi &amp; Kalkulasi Jarak</strong></div>
+                    <div class="breadcrumb">Beranda &rsaquo; <strong id="sel-bc-title">Verifikasi &amp; Kalkulasi Jarak</strong></div>
                 </div>
             </header>
 
             <main class="dashboard-content">
                 <div class="page-head">
                     <div>
-                        <h1>Hasil Kalkulasi Jarak &amp; Pemeringkatan Seleksi</h1>
-                        <p class="muted">Pemeringkatan otomatis berdasarkan status berkas terverifikasi, jarak Haversine terdekat, dan kuota jalur.</p>
+                        <span class="eyebrow" id="sel-eyebrow" style="display:none;">Operator Sekolah</span>
+                        <h1 id="sel-page-title">Hasil Kalkulasi Jarak &amp; Pemeringkatan Seleksi</h1>
+                        <p class="muted" id="sel-page-subtitle">Pemeringkatan otomatis berdasarkan status berkas terverifikasi, jarak domisili terdekat, dan kuota jalur.</p>
                     </div>
                 </div>
 
                 <div id="flash-container"></div>
                 <div id="sel-result-banner" class="alert alert-success" style="display:none;"></div>
 
-                <div class="grid-2-asymmetric">
+                <!-- Hanya untuk Admin Dinas: Panel Jalankan Seleksi -->
+                <div class="grid-2-asymmetric" id="admin-seleksi-controls">
                     <section class="card">
                         <h2>Jalankan Kalkulasi &amp; Seleksi</h2>
                         <form id="form-run-seleksi" class="form-grid">
@@ -57,22 +60,70 @@
                     </section>
 
                     <section class="card">
-                        <h2>Aturan Algoritma Seleksi (Query #6)</h2>
+                        <h2>Ketentuan Pemeringkatan Seleksi</h2>
                         <ol class="rule-list">
                             <li><strong>Verifikasi Berkas:</strong> Berkas <code>Ditolak</code> otomatis <code>Tidak Lolos</code>; berkas <code>Dalam Verifikasi</code> tetap <code>Proses</code>.</li>
-                            <li><strong>Kalkulasi Jarak Haversine:</strong> Menghitung jarak koordinat domisili ke 54 SMP Negeri resmi dalam kilometer.</li>
-                            <li><strong>Pemeringkatan Deterministik:</strong> Urutan jarak terdekat, kemudian waktu daftar paling awal.</li>
-                            <li><strong>Pemotongan Kuota Jalur:</strong> Peringkat <code>1 .. jumlah_kuota</code> ditetapkan <code>Terseleksi</code>.</li>
+                            <li><strong>Kalkulasi Jarak Domisili:</strong> Menghitung jarak koordinat rumah siswa ke 54 SMP Negeri resmi dalam kilometer.</li>
+                            <li><strong>Urutan Peringkat:</strong> Diurutkan dari jarak terdekat, kemudian waktu pendaftaran paling awal.</li>
+                            <li><strong>Pemotongan Kuota Jalur:</strong> Peringkat 1 hingga batas daya tampung ditetapkan <code>Terseleksi</code>.</li>
                         </ol>
                     </section>
                 </div>
 
+                <!-- Khusus Operator Sekolah: Info & Filter Read-Only -->
+                <div id="op-verif-readonly-wrap" style="display:none;">
+                    <div class="alert alert-info" style="margin-bottom:1.25rem;">
+                        <span>Data verifikasi KK dan jarak siswa di bawah ini hanya dapat dilihat (tidak dapat diubah oleh Operator Sekolah).</span>
+                    </div>
+
+                    <div class="stats-row">
+                        <div class="stat-card"><small>Total Siswa Terdaftar</small><strong class="stat-val text-blue" id="opv-total">0</strong></div>
+                        <div class="stat-card"><small>KK Terverifikasi</small><strong class="stat-val text-success" id="opv-ok">0</strong></div>
+                        <div class="stat-card"><small>Menunggu Verifikasi</small><strong class="stat-val text-warning" id="opv-wait">0</strong></div>
+                        <div class="stat-card"><small>Terseleksi</small><strong class="stat-val text-blue" id="opv-sel">0</strong></div>
+                    </div>
+
+                    <section class="card" style="margin-bottom:1.4rem;">
+                        <div class="card-head-row">
+                            <h2>Data Verifikasi KK Siswa</h2>
+                            <span class="badge badge-info">Hanya Lihat</span>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Siswa &amp; NIK</th>
+                                        <th>Nomor KK</th>
+                                        <th>NIK Kepala Keluarga</th>
+                                        <th>Status Hierarki KK</th>
+                                        <th>Status Berkas</th>
+                                        <th>Catatan &amp; Waktu</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="opv-kk-body"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
                 <section class="card" style="margin-top:1.4rem;">
-                    <h2>Papan Pemeringkatan &amp; Hasil Seleksi</h2>
+                    <div class="card-head-row">
+                        <h2 id="sel-ranking-heading">Papan Pemeringkatan &amp; Hasil Seleksi</h2>
+                        <div class="btn-group" id="opv-filter-jalur-wrap" style="display:none;">
+                            <select id="opv-filter-jalur" style="min-width:170px;">
+                                <option value="">Semua Jalur</option>
+                                <option value="Zonasi">Zonasi</option>
+                                <option value="Afirmasi">Afirmasi</option>
+                                <option value="Prestasi">Prestasi</option>
+                                <option value="Perpindahan Orang Tua">Perpindahan Orang Tua</option>
+                            </select>
+                        </div>
+                    </div>
                     <div class="table-wrap">
                         <table class="table">
                             <thead>
-                                <tr><th>Rank</th><th>Nama Pendaftar</th><th>Sekolah &amp; Kapanewon</th><th>Jalur</th><th>Jarak (km)</th><th>Kuota</th><th>Berkas</th><th>Status Seleksi</th></tr>
+                                <tr><th>Rank</th><th>Nama Pendaftar</th><th>Sekolah &amp; Kapanewon</th><th>Jalur</th><th>Jarak (km)</th><th>Kuota</th><th>Berkas</th><th>Status Seleksi</th><th id="sel-col-map" style="display:none;">Peta</th></tr>
                             </thead>
                             <tbody id="sel-ranking-body"></tbody>
                         </table>
@@ -82,6 +133,23 @@
         </div>
     </div>
 
+    <!-- Modal Peta Verifikasi Jarak (Read-Only) -->
+    <div class="modal-backdrop" id="sel-map-modal" role="dialog" aria-modal="true" aria-labelledby="sel-map-title">
+        <div class="modal-box">
+            <div class="card-head-row">
+                <h2 id="sel-map-title">Verifikasi Jarak Domisili</h2>
+                <button type="button" class="btn btn-xs btn-ghost" id="btn-close-sel-map">Tutup &times;</button>
+            </div>
+            <p class="muted" id="sel-map-meta" style="margin:.25rem 0 .85rem;font-size:.86rem;"></p>
+            <div id="sel-readonly-map" class="map-box-sm" style="height:310px;"></div>
+            <div class="map-legend">
+                <span><i class="dot dot-blue"></i> Domisili Siswa</span>
+                <span><i class="dot dot-teal"></i> Lokasi Sekolah</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     <script src="../js/data-sekolah.js"></script>
     <script src="../js/api-client.js"></script>
     <script src="../js/auth.js"></script>

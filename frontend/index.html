@@ -17,9 +17,9 @@
         <section class="hero-sleman">
             <div class="container">
                 <div class="hero-sleman-inner">
-                    <span class="hero-badge"><span class="hero-badge-dot"></span>Pendaftaran Tahun Ajaran 2026/2027 Dibuka</span>
-                    <h1>Penerimaan Peserta Didik Baru Kabupaten Sleman</h1>
-                    <p>Mari wujudkan masa depan pendidikan yang lebih baik melalui PPDB Online untuk seluruh 54 SMP Negeri di 17 Kapanewon.</p>
+                    <span class="hero-badge"><span class="hero-badge-dot"></span><span id="beranda-hero-badge">Pendaftaran Tahun Ajaran 2026/2027 Dibuka</span></span>
+                    <h1 id="beranda-hero-title">Penerimaan Peserta Didik Baru Kabupaten Sleman</h1>
+                    <p id="beranda-hero-subtitle">Mari wujudkan masa depan pendidikan yang lebih baik melalui PPDB Online untuk seluruh 54 SMP Negeri di 17 Kapanewon.</p>
                     <div class="hero-actions">
                         <a href="informasi-sekolah.html" class="btn btn-primary">
                             <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -44,13 +44,13 @@
         <section class="container hero-float-wrap" id="jadwal">
             <div id="flash-container"></div>
             <div class="hero-float-grid">
-                <a href="#alur" class="hero-float-card">
+                <a href="#jadwal-ppdb" class="hero-float-card">
                     <span class="float-icon">
                         <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                     </span>
                     <div>
                         <h3>Jadwal Penting</h3>
-                        <p>16 – 20 Juni 2026 &bull; Pendaftaran &amp; Verifikasi</p>
+                        <p id="beranda-jadwal-ringkas">16 – 20 Juni 2026 &bull; Pendaftaran &amp; Verifikasi</p>
                     </div>
                 </a>
                 <a href="#jalur" class="hero-float-card">
@@ -68,7 +68,7 @@
                     </span>
                     <div>
                         <h3>Pengumuman Terbaru</h3>
-                        <p>Hasil seleksi sementara telah diumumkan</p>
+                        <p id="beranda-pengumuman-ringkas">Hasil seleksi sementara telah diumumkan</p>
                     </div>
                 </a>
             </div>
@@ -96,7 +96,7 @@
                 </div>
 
                 <div class="section-head">
-                    <span class="eyebrow">Tabel 4 Juknis PPDB Sleman 2026/2027</span>
+                    <span class="eyebrow">Juknis PPDB Kabupaten Sleman 2026/2027</span>
                     <h2>Daya Tampung Resmi per Jalur Pendaftaran</h2>
                 </div>
                 <div class="grid-4">
@@ -104,7 +104,7 @@
                         <span class="jalur-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
                         <h3>Jalur Zonasi</h3>
                         <div class="jalur-quota"><span id="kuota-zonasi">-</span> <small>kursi</small></div>
-                        <p>Pemeringkatan berdasarkan jarak lurus (Haversine) titik domisili KK ke SMP Negeri tujuan.</p>
+                        <p>Pemeringkatan berdasarkan jarak rumah pada KK ke SMP Negeri tujuan.</p>
                     </article>
                     <article class="jalur-card jalur-afirmasi">
                         <span class="jalur-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
@@ -134,7 +134,7 @@
                     <div>
                         <span class="eyebrow">Pemetaan Geografis &amp; Simulasi Zonasi</span>
                         <h2>Peta 54 SMP Negeri &amp; Cek Jarak Domisili</h2>
-                        <p class="muted">Klik titik rumah Anda di peta untuk melihat 5 SMP Negeri terdekat beserta jarak Haversine.</p>
+                        <p class="muted">Klik titik rumah Anda di peta untuk melihat 5 SMP Negeri terdekat beserta perkiraan jaraknya.</p>
                     </div>
                     <a href="informasi-sekolah.html" class="btn btn-primary">Buka Direktori Informasi Sekolah &rarr;</a>
                 </div>
@@ -225,7 +225,33 @@
             </div>
         </section>
 
-        <section id="alur" class="section-block section-block-alt">
+        <section id="jadwal-ppdb" class="section-block section-block-alt">
+            <div class="container">
+                <div class="section-head">
+                    <span class="eyebrow">Jadwal Pelaksanaan PPDB 2026/2027</span>
+                    <h2>Tahapan &amp; Jadwal Resmi PPDB Sleman</h2>
+                    <p class="muted">Jadwal berikut dikelola langsung oleh Dinas Pendidikan Kabupaten Sleman.</p>
+                </div>
+                <div class="card">
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Tahapan Kegiatan</th>
+                                    <th>Tanggal Pelaksanaan</th>
+                                    <th>Keterangan</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="beranda-jadwal-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="alur" class="section-block">
             <div class="container">
                 <div class="section-head">
                     <span class="eyebrow">Alur Pendaftaran PPDB Online</span>
@@ -275,7 +301,7 @@
         </div>
         <div class="container footer-bottom">
             <small>Kelompok 5 Gatot (PABW Informatika UII) &bull; Dian Krisna, Akbar Muzacky, Friska Rahmadani, Ahmad Azam</small>
-            <small>Status data: <span id="data-source-badge">Siap</span></small>
+            <small>Dinas Pendidikan Kabupaten Sleman &bull; 2026/2027</small>
         </div>
     </footer>
 

@@ -18,7 +18,7 @@
             <header class="dashboard-topbar">
                 <div class="btn-group">
                     <button type="button" class="mobile-sidebar-btn" id="btn-mobile-sidebar">&#9776; Menu</button>
-                    <div class="breadcrumb">Beranda &rsaquo; <strong>Data Sekolah</strong></div>
+                    <div class="breadcrumb">Beranda &rsaquo; <strong id="sch-bc-title">Data Sekolah</strong></div>
                 </div>
                 <button type="button" class="btn btn-sm btn-primary" id="btn-add-sekolah">+ Tambah Sekolah</button>
             </header>
@@ -27,7 +27,7 @@
                 <div class="page-head">
                     <div>
                         <h1 id="sch-heading">Data Sekolah</h1>
-                        <p class="muted">Daftar 54 SMP Negeri Kabupaten Sleman beserta koordinat resmi dan status aktif.</p>
+                        <p class="muted" id="sch-subtitle">Daftar 54 SMP Negeri Kabupaten Sleman beserta koordinat resmi dan status aktif.</p>
                     </div>
                 </div>
 
@@ -64,7 +64,7 @@
                 </div>
 
                 <section class="card">
-                    <div class="filter-bar">
+                    <div class="filter-bar" id="sch-filter-bar">
                         <select id="sch-kap"><option value="">Semua Kapanewon</option></select>
                         <input type="text" id="sch-q" placeholder="Cari nama sekolah atau NPSN...">
                     </div>

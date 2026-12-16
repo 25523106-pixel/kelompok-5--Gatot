@@ -1,0 +1,15 @@
+# Environment & local secrets
+.env
+.env.local
+
+# Uploaded user documents (keep directory placeholder)
+uploads/*
+!uploads/.gitkeep
+!uploads/.htaccess
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

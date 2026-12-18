@@ -9,8 +9,8 @@ CREATE TABLE sekolah (
     npsn VARCHAR(20) NOT NULL UNIQUE,
     nama_sekolah VARCHAR(150) NOT NULL,
     kapanewon VARCHAR(100) NOT NULL,
-    latitude DECIMAL(10, 7) NOT NULL,
-    longitude DECIMAL(10, 7) NOT NULL,
+    latitude DECIMAL(11, 8) NOT NULL,
+    longitude DECIMAL(11, 8) NOT NULL,
     CONSTRAINT chk_sekolah_latitude CHECK (latitude BETWEEN -90 AND 90),
     CONSTRAINT chk_sekolah_longitude CHECK (longitude BETWEEN -180 AND 180)
 ) ENGINE=InnoDB;

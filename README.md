@@ -1,6 +1,6 @@
 # Kelompok 5 Gatot
 Dian Krisna Rusmayanti - 25523140
-Akbar Muzacky Syah - 25523128
+Akbar Muzacky Syah - 25523218
 Friska Rahmadani - 25523106
 Ahmad Azam Al-Bar - 25523114
 # Masalah

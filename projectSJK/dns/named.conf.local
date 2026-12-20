@@ -1,0 +1,4 @@
+zone "ppdb.local" {
+    type master;
+    file "/etc/bind/db.ppdb.local";
+};

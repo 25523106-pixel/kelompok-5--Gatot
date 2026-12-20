@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPDB / SPMB Online Kabupaten Sleman — Beranda Publik</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="portal" data-active="home">
+    <header class="topbar" id="app-navbar">
+        <div class="container topbar-inner">
+            <a href="#beranda" class="brand" data-nav-view="beranda">
+                <img class="brand-crest" src="assets/logo-sleman.jpg" alt="Logo Kabupaten Sleman">
+                <span>
+                    <strong>PPDB Online</strong>
+                    <small>Kabupaten Sleman</small>
+                </span>
+            </a>
+
+            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Buka menu navigasi">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+
+            <nav class="nav-links" id="nav-links">
+                <a href="#beranda" class="active" data-nav-view="beranda">Beranda</a>
+                <a href="#informasi-sekolah" data-nav-view="informasi">Informasi Sekolah</a>
+                <a href="#jalur">Jalur Pendaftaran</a>
+                <a href="#jadwal-ppdb">Jadwal</a>
+                <a href="#hasil-seleksi">Hasil Seleksi</a>
+                <a href="auth/login_pendaftar.php" class="btn btn-sm btn-primary">Login</a>
+                <button type="button" class="theme-toggle-btn" id="btn-theme-toggle" title="Ganti ke Mode Terang" aria-label="Ganti tema"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>Terang</span></button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div id="view-beranda" class="page-view is-active">
+<section class="hero-sleman">
+            <div class="container">
+                <div class="hero-sleman-inner">
+                    <span class="hero-badge"><span class="hero-badge-dot"></span><span>Pendaftaran Tahun Ajaran 2026/2027 Dibuka</span></span>
+                    <h1>Penerimaan Peserta Didik Baru Kabupaten Sleman</h1>
+                    <p>Mari wujudkan masa depan pendidikan yang lebih baik melalui PPDB Online untuk seluruh 54 SMP Negeri di 17 Kapanewon.</p>
+                    <div class="hero-actions">
+                        <a href="#informasi-sekolah" class="btn btn-primary" data-nav-view="informasi">
+                            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            Lihat Informasi PPDB
+                        </a>
+                        <a href="#hasil-seleksi" class="btn btn-outline-light">
+                            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                            Lihat Pengumuman
+                        </a>
+                        <a href="auth/register_pendaftar.php" class="btn btn-outline-light">Daftar Akun Baru</a>
+                    </div>
+                    <ul class="hero-facts">
+                        <li><strong id="hero-fact-sekolah">54</strong><span>SMP Negeri</span></li>
+                        <li><strong id="hero-fact-kapanewon">17</strong><span>Kapanewon</span></li>
+                        <li><strong>4</strong><span>Jalur Seleksi</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3 Kartu Fitur Mengambang -->
+        <section class="container hero-float-wrap">
+            <div id="flash-container"></div>
+            <div class="hero-float-grid">
+                <a href="#jadwal-ppdb" class="hero-float-card">
+                    <span class="float-icon">
+                        <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </span>
+                    <div>
+                        <h3>Jadwal Penting</h3>
+                        <p>16 – 20 Juni 2026 &bull; Pendaftaran &amp; Verifikasi</p>
+                    </div>
+                </a>
+                <a href="#jalur" class="hero-float-card">
+                    <span class="float-icon">
+                        <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </span>
+                    <div>
+                        <h3>Jalur Pendaftaran</h3>
+                        <p>Zonasi, Afirmasi, Prestasi, Perpindahan OT</p>
+                    </div>
+                </a>
+                <a href="#hasil-seleksi" class="hero-float-card">
+                    <span class="float-icon">
+                        <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                    </span>
+                    <div>
+                        <h3>Pengumuman Terbaru</h3>
+                        <p>Hasil seleksi sementara telah diumumkan</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Statistik Real-Time & 4 Jalur Resmi -->
+        <section id="jalur" class="section-block" style="padding-top:1.5rem;">
+            <div class="container">
+                <div class="stats-row">
+                    <div class="stat-card stat-card-icon">
+                        <span class="stat-icon tone-blue"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></span>
+                        <div><small>SMP Negeri Sleman</small><strong class="stat-val text-blue" id="stat-total-sekolah">-</strong></div>
+                    </div>
+                    <div class="stat-card stat-card-icon">
+                        <span class="stat-icon tone-indigo"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+                        <div><small>Kapanewon</small><strong class="stat-val" id="stat-total-kapanewon">-</strong></div>
+                    </div>
+                    <div class="stat-card stat-card-icon">
+                        <span class="stat-icon tone-green"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                        <div><small>Total Daya Tampung</small><strong class="stat-val text-success" id="stat-total-kuota">-</strong></div>
+                    </div>
+                    <div class="stat-card stat-card-icon">
+                        <span class="stat-icon tone-amber"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg></span>
+                        <div><small>Pendaftar / Terseleksi</small><strong class="stat-val"><span id="stat-total-pendaftar">-</span> / <span id="stat-total-terseleksi">-</span></strong></div>
+                    </div>
+                </div>
+
+                <div class="section-head">
+                    <span class="eyebrow">Juknis SPMB Kabupaten Sleman 2026/2027</span>
+                    <h2>Daya Tampung Resmi per Jalur Pendaftaran</h2>
+                </div>
+                <div class="grid-4">
+                    <article class="jalur-card">
+                        <span class="jalur-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+                        <h3>Jalur Zonasi</h3>
+                        <div class="jalur-quota"><span id="kuota-zonasi">-</span> <small>kursi</small></div>
+                        <p>Pemeringkatan berdasarkan jarak rumah pada KK ke SMP Negeri tujuan.</p>
+                    </article>
+                    <article class="jalur-card jalur-afirmasi">
+                        <span class="jalur-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
+                        <h3>Jalur Afirmasi</h3>
+                        <div class="jalur-quota"><span id="kuota-afirmasi">-</span> <small>kursi</small></div>
+                        <p>Diperuntukkan bagi calon siswa keluarga kurang mampu (KIP/PKH) dan penyandang disabilitas.</p>
+                    </article>
+                    <article class="jalur-card jalur-prestasi">
+                        <span class="jalur-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></svg></span>
+                        <h3>Jalur Prestasi</h3>
+                        <div class="jalur-quota"><span id="kuota-prestasi">-</span> <small>kursi</small></div>
+                        <p>Berdasarkan capaian prestasi akademik dan non-akademik yang dibuktikan sertifikat resmi.</p>
+                    </article>
+                    <article class="jalur-card jalur-mutasi">
+                        <span class="jalur-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>
+                        <h3>Perpindahan Orang Tua</h3>
+                        <div class="jalur-quota"><span id="kuota-perpindahan">-</span> <small>kursi</small></div>
+                        <p>Bagi calon peserta didik yang mengikuti perpindahan tugas orang tua/wali dan anak guru.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Peta Interaktif & Simulasi Zonasi -->
+        <section id="peta-sekolah" class="section-block section-block-alt">
+            <div class="container">
+                <div class="page-head">
+                    <div>
+                        <span class="eyebrow">Pemetaan Geografis &amp; Simulasi Zonasi</span>
+                        <h2>Peta SMP Negeri &amp; Cek Jarak Domisili</h2>
+                        <p class="muted">Klik titik rumah Anda di peta untuk melihat 5 SMP Negeri terdekat beserta perkiraan jarak Haversine.</p>
+                    </div>
+                    <a href="#informasi-sekolah" class="btn btn-primary" data-nav-view="informasi">Lihat Tabel Direktori Sekolah &rarr;</a>
+                </div>
+
+                <div class="grid-2-asymmetric">
+                    <div class="card">
+                        <div class="card-head-row">
+                            <h3>Peta Sebaran SMP Negeri Sleman</h3>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-xs btn-primary" id="portal-btn-gps">Pakai GPS</button>
+                                <button type="button" class="btn btn-xs btn-ghost" id="portal-btn-clear-sim">Reset Pin</button>
+                            </div>
+                        </div>
+                        <div id="portal-map" class="map-box"></div>
+                        <div class="map-legend">
+                            <span><i class="dot dot-teal"></i> Lokasi SMP Negeri</span>
+                            <span><i class="dot dot-blue"></i> Pin Domisili Simulasi (Klik Peta)</span>
+                        </div>
+                        <div class="demo-chips" style="margin-top:0.8rem;">
+                            <button type="button" class="chip-btn" data-sim-lat="-7.6850" data-sim-lon="110.3400">Simulasi: Sleman</button>
+                            <button type="button" class="chip-btn" data-sim-lat="-7.7560" data-sim-lon="110.4050">Simulasi: Depok</button>
+                            <button type="button" class="chip-btn" data-sim-lat="-7.7430" data-sim-lon="110.3240">Simulasi: Mlati</button>
+                            <button type="button" class="chip-btn" data-sim-lat="-7.6590" data-sim-lon="110.4200">Simulasi: Pakem</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head-row">
+                            <h3>5 SMP Negeri Terdekat</h3>
+                            <code id="sim-coords-label">Belum dipilih</code>
+                        </div>
+                        <div id="nearest-schools-box" class="sim-results">
+                            <div class="empty-state">
+                                <p class="muted">Klik titik mana pun pada peta Sleman atau pilih tombol simulasi Kapanewon untuk menghitung jarak zonasi otomatis.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Papan Pemeringkatan & Hasil Seleksi Real-Time -->
+        <section id="hasil-seleksi" class="section-block section-block-alt">
+            <div class="container">
+                <div class="section-head">
+                    <span class="eyebrow">Pengumuman &amp; Transparansi Seleksi</span>
+                    <h2>Papan Pemeringkatan &amp; Hasil Seleksi Real-Time</h2>
+                    <p class="muted">Filter berdasarkan Kapanewon, SMP Negeri, jalur, dan status seleksi. 6 digit tengah NIK disamarkan demi privasi publik.</p>
+                </div>
+
+                <div class="card">
+                    <div class="filter-bar">
+                        <input type="text" id="seleksi-q" placeholder="Cari nama pendaftar atau sekolah...">
+                        <select id="seleksi-kapanewon"><option value="">Semua Kapanewon</option></select>
+                        <select id="seleksi-sekolah"><option value="">Semua SMP Negeri</option></select>
+                        <select id="seleksi-jalur">
+                            <option value="">Semua Jalur</option>
+                            <option value="Zonasi">Zonasi</option>
+                            <option value="Afirmasi">Afirmasi</option>
+                            <option value="Prestasi">Prestasi</option>
+                            <option value="Perpindahan Orang Tua">Perpindahan Orang Tua</option>
+                        </select>
+                        <select id="seleksi-status">
+                            <option value="">Semua Status</option>
+                            <option value="Terseleksi">Terseleksi</option>
+                            <option value="Proses">Proses</option>
+                            <option value="Tidak Lolos">Tidak Lolos</option>
+                        </select>
+                    </div>
+                    <div class="alert alert-info" id="seleksi-kuota-info" style="display:none;margin:0 0 1rem 0;"></div>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Nama Siswa &amp; NIK</th>
+                                    <th>Sekolah Tujuan</th>
+                                    <th>Jalur</th>
+                                    <th>Jarak (km)</th>
+                                    <th>Status Berkas</th>
+                                    <th>Status Seleksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="seleksi-table-body">
+                                <tr><td colspan="7" class="empty-cell">Memuat papan seleksi...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination" id="seleksi-pagination"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Jadwal Resmi -->
+        <section id="jadwal-ppdb" class="section-block">
+            <div class="container">
+                <div class="section-head">
+                    <span class="eyebrow">Jadwal Pelaksanaan SPMB 2026/2027</span>
+                    <h2>Tahapan &amp; Jadwal Resmi PPDB Sleman</h2>
+                    <p class="muted">Jadwal pelaksanaan penerimaan murid baru oleh Dinas Pendidikan Kabupaten Sleman.</p>
+                </div>
+                <div class="card">
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Tahapan Kegiatan</th>
+                                    <th>Tanggal Pelaksanaan</th>
+                                    <th>Keterangan</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="beranda-jadwal-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Alur Pendaftaran -->
+        <section id="alur" class="section-block section-block-alt">
+            <div class="container">
+                <div class="section-head">
+                    <span class="eyebrow">Alur Pendaftaran PPDB Online</span>
+                    <h2>4 Langkah Mudah Mendaftar SMP Negeri Sleman</h2>
+                </div>
+                <div class="grid-4 steps-grid">
+                    <div class="card step-card"><span class="step-num">1</span><h3>Registrasi Akun</h3><p class="muted">Buat akun memakai NIK 16 digit dan Nomor Kartu Keluarga (KK) resmi Dukcapil.</p></div>
+                    <div class="card step-card"><span class="step-num">2</span><h3>Pilih Sekolah &amp; Pin Rumah</h3><p class="muted">Pilih SMP Negeri tujuan, jalur pendaftaran, dan letakkan titik domisili pada peta.</p></div>
+                    <div class="card step-card"><span class="step-num">3</span><h3>Unggah Persyaratan</h3><p class="muted">Unggah scan KK, SKL, dan dokumen jalur secara online melalui dashboard siswa.</p></div>
+                    <div class="card step-card"><span class="step-num">4</span><h3>Verifikasi KK &amp; Seleksi</h3><p class="muted">Operator memvalidasi hierarki KK dan sistem menghitung pemeringkatan jarak &amp; kuota.</p></div>
+                </div>
+                <div class="cta-banner">
+                    <div>
+                        <h3>Siap mendaftar ke SMP Negeri impian?</h3>
+                        <p>Siapkan NIK dan Nomor KK, lalu buat akun pendaftar dalam hitungan menit.</p>
+                    </div>
+                    <div class="btn-group">
+                        <a href="auth/register_pendaftar.php" class="btn btn-light">Daftar Akun Baru</a>
+                        <a href="auth/login_pendaftar.php" class="btn btn-outline-light">Login Siswa</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        </div>
+
+        <div id="view-informasi" class="page-view" hidden>
+            <section class="section-block info-page-section">
+                <div class="container">
+                    <div class="page-head info-page-head">
+                        <div>
+                            <h1 class="info-page-title">Informasi Sekolah</h1>
+                            <p class="info-page-subtitle">Daftar <span id="info-subtitle-count">54</span> Sekolah Menengah Pertama Negeri di Kabupaten Sleman beserta rincian kuota 4 jalur resmi.</p>
+                        </div>
+                        <span class="info-count-pill" id="info-schools-count">54 Sekolah</span>
+                    </div>
+
+                    <div class="card info-directory-card">
+                        <div class="info-filter-box">
+                            <input type="text" id="info-q" placeholder="Cari nama sekolah atau NPSN...">
+                            <select id="info-kap" aria-label="Filter Kapanewon">
+                                <option value="">Semua Kapanewon</option>
+                            </select>
+                            <select id="info-sekolah-select" aria-label="Filter Sekolah">
+                                <option value="">Semua Sekolah</option>
+                            </select>
+                            <button type="button" class="btn btn-primary info-search-btn" id="info-search-btn">Cari</button>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="table info-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:60px;">NO</th>
+                                        <th>NAMA SEKOLAH</th>
+                                        <th>NPSN</th>
+                                        <th>KAPANEWON</th>
+                                        <th>TOTAL KUOTA</th>
+                                        <th>PENDAFTAR</th>
+                                        <th>AKSI</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="info-table-body">
+                                    <tr><td colspan="7" class="empty-cell">Memuat data sekolah dari database...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="info-pagination"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modal Detail Sekolah -->
+    <div class="modal-backdrop" id="school-detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-sch-name">
+        <div class="modal-box">
+            <div class="card-head-row">
+                <h2 id="modal-sch-name">Detail Sekolah</h2>
+                <button type="button" class="btn btn-xs btn-ghost" id="btn-close-sch-modal" aria-label="Tutup">Tutup &times;</button>
+            </div>
+            <div id="modal-sch-body"></div>
+        </div>
+    </div>
+
+<footer class="footer footer-rich">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <img src="assets/logo-sleman.jpg" alt="Logo Kabupaten Sleman">
+                <div>
+                    <strong>PPDB / SPMB Online Kabupaten Sleman</strong>
+                    <small>Dinas Pendidikan Kabupaten Sleman &bull; Tahun Ajaran 2026/2027</small>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Tautan Cepat</h4>
+                <a href="#informasi-sekolah" data-nav-view="informasi">Informasi Sekolah</a>
+                <a href="#peta-sekolah">Peta &amp; Simulasi Zonasi</a>
+                <a href="#hasil-seleksi">Hasil Seleksi</a>
+                <a href="#jadwal-ppdb">Jadwal PPDB</a>
+            </div>
+            <div class="footer-col">
+                <h4>Akses Layanan</h4>
+                <a href="auth/login_pendaftar.php">Login Siswa / Orangtua</a>
+                <a href="auth/login_operator.php">Login Operator / Admin</a>
+                <a href="auth/register_pendaftar.php">Registrasi Akun</a>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <small>&copy; 2026 Dinas Pendidikan Kabupaten Sleman — Sistem Penerimaan Murid Baru (SPMB)</small>
+            <small>Kelompok 5 Gatot &bull; Informatika UII</small>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="assets/js/app.js?v=20261219b"></script>
+</body>
+</html>

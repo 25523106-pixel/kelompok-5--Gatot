@@ -1,0 +1,12 @@
+# Environment lokal (jangan di-commit)
+.env
+
+# File unggahan pendaftar (simpan hanya .gitkeep)
+uploads/*
+!uploads/.gitkeep
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,20 @@
+services:
+  web:
+    build: .
+    container_name: webserver
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    volumes:
+      - ./www:/var/www/html
+    environment:
+      DB_HOST: dbserver
+      DB_NAME: ppdb_sleman
+      DB_USER: appuser
+      DB_PASS: secret123
+    networks:
+      - gatot
+
+networks:
+  gatot:
+    external: true

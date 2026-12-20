@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b3970"/>
+      <stop offset="50%" stop-color="#1967c2"/>
+      <stop offset="100%" stop-color="#5ca7f0"/>
+    </linearGradient>
+    <linearGradient id="merapi" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e89c9"/>
+      <stop offset="55%" stop-color="#295f9e"/>
+      <stop offset="100%" stop-color="#173e73"/>
+    </linearGradient>
+    <linearGradient id="hills" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c5c4b"/>
+      <stop offset="100%" stop-color="#0d352e"/>
+    </linearGradient>
+    <linearGradient id="temple" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8b8579"/>
+      <stop offset="100%" stop-color="#3e3d3a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="520" fill="url(#sky)"/>
+  <!-- Soft clouds -->
+  <g fill="#ffffff" opacity="0.22">
+    <ellipse cx="940" cy="95" rx="150" ry="34"/>
+    <ellipse cx="1050" cy="110" rx="110" ry="26"/>
+    <ellipse cx="1290" cy="80" rx="135" ry="28"/>
+    <ellipse cx="640" cy="120" rx="120" ry="24"/>
+  </g>
+  <!-- Majestic Mount Merapi -->
+  <path d="M520 430 L850 185 L970 88 L1045 96 L1180 215 L1440 370 L1440 520 L520 520 Z" fill="url(#merapi)"/>
+  <!-- Merapi mist ridge highlight -->
+  <path d="M970 88 L1018 175 L940 245 L895 215 L970 88 Z" fill="#9bc7f5" opacity="0.32"/>
+  <path d="M1045 96 L1120 205 L1065 250 L1018 175 Z" fill="#d9ecff" opacity="0.18"/>
+  <!-- Midground hills & trees -->
+  <path d="M0 390 Q240 330 490 385 T980 375 T1440 365 L1440 520 L0 520 Z" fill="#174a5e" opacity="0.88"/>
+  <path d="M480 445 Q740 365 1020 410 T1440 390 L1440 520 L480 520 Z" fill="url(#hills)"/>
+  <!-- Candi Sleman (Plaosan / Prambanan silhouette on right) -->
+  <g transform="translate(990, 210)" fill="url(#temple)">
+    <!-- Base terrace -->
+    <rect x="0" y="210" width="290" height="45" rx="3"/>
+    <rect x="18" y="182" width="254" height="32" rx="2"/>
+    <!-- Left subsidiary stupa -->
+    <rect x="34" y="138" width="44" height="48"/>
+    <polygon points="56,92 32,138 80,138"/>
+    <!-- Main central temple tower -->
+    <rect x="92" y="112" width="106" height="74"/>
+    <rect x="106" y="76" width="78" height="38"/>
+    <rect x="120" y="46" width="50" height="32"/>
+    <polygon points="145,4 122,48 168,48"/>
+    <!-- Right subsidiary stupa -->
+    <rect x="212" y="138" width="44" height="48"/>
+    <polygon points="234,92 210,138 258,138"/>
+    <!-- Temple portal & details -->
+    <rect x="132" y="142" width="26" height="42" fill="#1b2638"/>
+    <g fill="#c9c2b2" opacity="0.35">
+      <rect x="106" y="116" width="78" height="4"/>
+      <rect x="120" y="78" width="50" height="4"/>
+      <rect x="18" y="185" width="254" height="4"/>
+    </g>
+  </g>
+  <!-- Foreground foliage silhouettes -->
+  <g fill="#0c2b27" opacity="0.92">
+    <circle cx="945" cy="465" r="56"/>
+    <circle cx="1310" cy="455" r="64"/>
+    <circle cx="1395" cy="470" r="75"/>
+    <circle cx="845" cy="485" r="48"/>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+services:
+  db:
+    image: mariadb:11
+    container_name: dbserver
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpass123
+      MARIADB_DATABASE: ppdb_sleman
+      MARIADB_USER: appuser
+      MARIADB_PASSWORD: secret123
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./01_skema.sql:/docker-entrypoint-initdb.d/01_skema.sql:ro
+      - ./02_data.sql:/docker-entrypoint-initdb.d/02_data.sql:ro
+    networks:
+      - gatot
+
+volumes:
+  db_data:
+
+networks:
+  gatot:
+    external: true
